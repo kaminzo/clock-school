@@ -104,7 +104,16 @@ button.primary:hover{background:color-mix(in srgb,var(--blue) 85%,#000)}
 .opt small{font-size:15px;color:var(--blue)}
 .opt.right{background:var(--blue);color:#fff;border-color:var(--drop)}
 .opt.right small{color:#fff}
-.opt.wrong{opacity:.45;text-decoration:line-through;box-shadow:none;transform:translateY(3px)}
+.opt{position:relative;padding-right:36px}
+.opt.wrong{background:light-dark(#ffe3de,#4a1f2a);border-color:var(--red);color:light-dark(#8a1a12,#ffc9c2);box-shadow:none;transform:translateY(3px)}
+.opt.wrong span{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.opt.wrong small{color:inherit}
+.opt.right::after,.opt.wrong::after{position:absolute;top:7px;right:8px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 Fredoka,sans-serif}
+.opt.wrong::after{content:'\2715';background:var(--red);color:#fff}
+.opt.right::after{content:'\2713';background:#fff;color:var(--blue)}
+.q.said.bad{color:var(--red)}
+.shake{animation:shake .42s ease}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .opt:disabled{cursor:default}
 .lt{margin:0;flex:1;font:600 22px/1.15 Fredoka,sans-serif}
 .dots{display:flex;gap:5px}
@@ -232,12 +241,12 @@ button.awi svg{width:46px;height:46px}
 .more{width:100%;margin:0;font-size:14px;color:var(--soft)}
 @media(min-aspect-ratio:1/1) and (min-width:700px){.app{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr auto auto 1fr;grid-template-areas:"clock top" "clock ." "clock tabs" "clock card" "clock .";column-gap:clamp(20px,4vw,56px);row-gap:clamp(8px,1.6vh,16px)}.tabs,.card,.top{max-width:520px;width:100%;justify-self:center}h1{flex-basis:100%;font-size:clamp(28px,3vw,40px)}.status{margin-left:auto}}
 @media(max-width:600px){.dlg.bottom{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;border-bottom:0}.dlg.bottom .sheet{padding-bottom:max(20px,env(safe-area-inset-bottom))}}
-@media(max-width:480px){.lt{font-size:19px}h1{display:none}.status{margin-left:auto}.tabs button{font-size:16px}.card{--oh:78px}[data-sz=a] .card{--oh:60px}[data-sz=c] .card{--oh:96px}.opt{font-size:16px;padding:8px 10px}.btns button{padding:8px 14px}.dig{font-size:18px}.status{padding:4px 10px 4px 5px;gap:6px}.mbar{width:36px}.me{max-width:9.5em}.heatrow svg{width:124px;height:124px}.sheet{gap:12px}.who h2{font-size:22px}.avbtn{width:50px;height:50px}}
+@media(max-width:480px){.lt{font-size:19px}h1{display:none}.status{margin-left:auto}.tabs button{font-size:16px}.card{--oh:78px}[data-sz=a] .card{--oh:60px}[data-sz=c] .card{--oh:96px}.opt{font-size:16px;padding:8px 32px 8px 10px}.btns button{padding:8px 14px}.dig{font-size:18px}.status{padding:4px 10px 4px 5px;gap:6px}.mbar{width:36px}.me{max-width:9.5em}.heatrow svg{width:124px;height:124px}.sheet{gap:12px}.who h2{font-size:22px}.avbtn{width:50px;height:50px}}
 @media(max-height:620px){.tip{display:none}.dig{margin:0}.btns{margin-top:8px}.tabs button{min-height:40px}.ltext{min-height:2.7em}}
 @media(max-height:640px){#psheet .sheet{gap:9px;padding:14px 18px}#psheet .badge.big{width:44px;height:44px;font-size:22px}#psheet .lb{width:28px;height:28px;font-size:13px}.heatrow svg{width:110px;height:110px}.stats div{padding:6px 10px}.stats dd{font-size:18px}.lu .medal{width:56px;height:56px}.lu h2{font-size:30px}}
 @media(max-height:640px){#osheet .sheet{gap:8px;padding:14px 18px}#osheet .seg button,#osheet .chips button{min-height:38px}#osheet .learn button{min-height:38px}#osheet h2{font-size:24px}#osheet .row{gap:5px}}
 @media(max-height:480px){h1{display:none}.app{row-gap:4px}.qrow,.icon,.status,.me{min-height:40px}.icon{min-width:40px}.tabs button{min-height:38px}.card{padding:8px 14px;--oh:54px}[data-sz=c] .card{--oh:72px}.opt{font-size:16px;padding:6px 12px}.say{min-height:1.2em}.tip{display:none}.btns{margin-top:6px}.btns button{min-height:44px;padding:8px 14px}.ltext{min-height:2.7em}.lshow{min-height:1.2em}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}button{transition:none}.mbar i,.meter i{transition:none}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.pop{animation:none}button{transition:none}.mbar i,.meter i{transition:none}}
 </style>
 </head>
 <body>
@@ -305,6 +314,7 @@ button.awi svg{width:46px;height:46px}
         <button class="step" data-d="-1">−5 min</button>
         <button class="step" data-d="1">+5 min</button>
         <button class="primary" id="check">Check</button>
+        <button id="showme" hidden>Show me</button>
         <button class="primary next" hidden>Next</button>
       </div>
     </div>
@@ -787,8 +797,10 @@ const climbMsg=(st,d)=>st==='up'?'Yes! Up to the next step.':st==='stay'?'Yes! O
 function awards(){const nb=BD.filter(b=>b.r(P)&&!P.got.includes(b.id)).map(b=>b.id),na=AV.filter(a=>avOpen(a,P)&&!P.gotAv.includes(a.id)).map(a=>'av:'+a.id);
   if(!nb.length&&!na.length)return;P.got.push(...nb);P.gotAv.push(...na.map(x=>x.slice(3)));
   if(P.pending)P.pending.aw=[...(P.pending.aw||[]),...nb,...na];else P.pending={type:'award',level:P.level,aw:[...nb,...na]}}
-const say=(v,txt,on)=>{const q=$('#q-'+v);q.textContent=txt;q.classList.toggle('said',on)};
-const setDone=done=>{$$('#v-set .step').forEach(b=>b.hidden=done);$('#check').hidden=done;$('#v-set .next').hidden=!done};
+const say=(v,txt,on,bad)=>{const q=$('#q-'+v);q.textContent=txt;q.classList.toggle('said',on);q.classList.toggle('bad',!!bad)};
+const fx=el=>{if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+const oops=()=>tones([392,311]);
+const setDone=done=>{$$('#v-set .step').forEach(b=>b.hidden=done);$('#check').hidden=done;$('#showme').hidden=true;$('#v-set .next').hidden=!done};
 const popStar=()=>{const s=$('#scoreStar');s.classList.remove('pop');void s.getBoundingClientRect();s.classList.add('pop')};
 function nextQ(){if(!P)return openWho();
   if(P.pending)return showLevel(true);
@@ -812,7 +824,7 @@ function climbMiss(v){Q.done=true;P.stars++;P.streak=0;tones([523,659]);popStar(
   if(v==='read'){const r=$(`.opt[data-k="${CSS.escape(qkey())}"]`);if(r)r.classList.add('right');$$('.opt').forEach(x=>x.disabled=true);say('read','Good try! That one was tricky. Here is the answer, and a star for trying.',true)}
   else{clk=mod(Q.t,720);showTime(clk,700);setDone(true);say('set',"Good try! Here's the answer on the clock, and a star for trying.",true)}
   $('#v-'+v+' .next').hidden=false;render()}
-const mhint=m=>{if(m%5===0)return 'to the '+(m/5||12);const b=Math.floor(m/5),r=m%5,s=r>1?'s':'';return b?`to the ${b}, then ${r} more little mark${s}`:`${r} little mark${s} past the 12`};
+const mhint=m=>{if(m%5===0)return 'to the '+(m/5||12);if(m>30){const k=60-m;return `${k} little mark${k>1?'s':''} before the 12`}const b=Math.floor(m/5),r=m%5,s=r>1?'s':'';return b?`to the ${b}, then ${r} more little mark${s}`:`${r} little mark${s} past the 12`};
 const loc=(m,h,n)=>m===0?'to the '+h:m<30?'just past the '+h:m===30?'halfway between '+h+' and '+n:'nearly to the '+n;
 
 /* lessons */
@@ -1049,18 +1061,26 @@ $('#now').addEventListener('click',()=>{const d=new Date();setClk(d.getHours()*6
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!Q||Q.done||b.disabled)return;
   const o=Q.opts.find(x=>x.k===b.dataset.k);if(!o)return;
   if(o.k===qkey()){b.classList.add('right');Q.done=true;$$('.opt').forEach(x=>x.disabled=true);win('read',climbMsg(record(true),'Yes! Well done.'));return}
-  b.classList.add('wrong');b.disabled=true;
+  b.classList.add('wrong');b.disabled=true;b.setAttribute('aria-label',b.textContent+', wrong');fx(b);oops();
   if(Q.kind==='place'){record(false);climbMiss('read');return}
   record(false);P.streak=0;
   const x=mod(o.t,720),t=mod(Q.t,720);
-  say('read',o.h12?'Use the 24-hour clock: add 12 after midday.':o.flip?'am is before midday. pm is after midday.':Q.fmt==='h24'&&x===t?'Check: is it before or after midday?':x%60===t%60?'Minutes are right. Check the short red hand.':Math.floor(x/60)===Math.floor(t/60)?'Look again at the long blue hand.':'Start with the long blue hand.',true);
+  say('read',o.h12?'Use the 24-hour clock: add 12 after midday.':o.flip?'am is before midday. pm is after midday.':Q.fmt==='h24'&&x===t?'Check: is it before or after midday?':x%60===t%60?'Minutes are right. Check the short red hand.':Math.floor(x/60)===Math.floor(t/60)?'Look again at the long blue hand.':'Start with the long blue hand.',true,true);
   render()});
 $('#check').addEventListener('click',()=>{if(!Q||Q.done)return;const t=mod(Q.t,720),m=t%60,h=hr(t),n=h%12+1;
   if(mod(clk,720)===t){Q.done=true;win('set',climbMsg(record(true),'Brilliant! You did it.'));return}
   if(Q.kind==='place'){record(false);climbMiss('set');return}
-  record(false);P.streak=0;
-  say('set',mod(clk,60)!==m?'Move the long blue hand '+mhint(m)+'.':(Q.fmt==='h24'&&Q.t>=780?'Take away 12! ':'Long hand is right! ')+'Short red hand goes '+loc(m,h,n)+'.',true);
+  record(false);P.streak=0;Q.tries=(Q.tries||0)+1;oops();fx($('.card'));
+  const cm=mod(clk,60),shown=words(mod(clk,720));let tip;
+  if(cm!==m){if(m>30&&cm===60-m)tip=`That shows ${shown}. For "to", count back from the 12, on the left side.`;
+    else if(m>0&&m<30&&cm===60-m)tip=`That shows ${shown}. For "past", count on from the 12, on the right side.`;
+    else tip='Move the long blue hand '+mhint(m)+'.'}
+  else tip=(Q.fmt==='h24'&&Q.t>=780?'Take away 12! ':'Long hand is right! ')+'Short red hand goes '+loc(m,h,n)+'.';
+  say('set',['Not quite. ','Not yet. ','Keep trying. '][Math.min(Q.tries,3)-1]+tip,true,true);
+  if(Q.tries>=3)$('#showme').hidden=false;
   render()});
+$('#showme').addEventListener('click',()=>{if(!Q||Q.done)return;Q.done=true;clk=mod(Q.t,720);showTime(clk,800);setDone(true);
+  say('set','Here it is. Look where both hands point, then try the next one.',true);render()});
 
 /* dragging the hands: geared, so the day rolls on past 12 */
 let drag=null;

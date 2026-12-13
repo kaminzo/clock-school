@@ -1,0 +1,46 @@
+# Clock School: notes for working on this repo
+
+A children's app for learning to read an analogue clock. Live at https://kaminzo.github.io/clock-school/
+(GitHub Pages from `main`, root folder). Used mainly on an iPad, installed to the Home Screen.
+
+## Files
+- `index.html`: the whole app (HTML, CSS and one script). This is the single source of truth.
+- `sw.js`: offline cache. After any change to the app, run `python3 tools/release.py` so devices pick up the new version.
+- `manifest.webmanifest`, icons: Home Screen install. `fonts/`: Fredoka (headings, numbers) and Andika (text), self-hosted.
+- `tools/make-claude-artifact.py OUT.html`: builds the Claude artifact version (same code, Google Fonts, no offline parts).
+  That artifact (slug `7cd1e599-d330-4db1-925a-1f736b5ba1a4`) is public and declares the `tts`, `db` and `user` capabilities.
+
+## Rules that matter
+- One screen, no scrolling, at every size from 375x600 phones to desktops. Portrait stacks header, tabs, clock, card;
+  landscape puts the clock on the left. The card's views (explore, read, set, lesson) share one grid cell, so the card
+  height is the tallest view and the clock size doesn't jump between questions. Sheets (dialogs) may scroll only on
+  landscape phones.
+- Copy is British English, short and kind, for young readers. Never use the em dash character anywhere.
+- Light and dark themes come from `light-dark()` CSS variables; the Colours switch sets `data-cs` on the root.
+- Values from storage, backup codes or other devices are text, never markup: escape with `esc()` or use textContent.
+
+## How it works (script sections, in order)
+- Words and time: `words()` (British phrasing: "quarter to four", "nine minutes to four"), `dig`, `dig24`, `dap`.
+- `LV`: the 23 journey levels (minute set `ms`, face options `ring`, `half`, `nums`, format `fmt`, lesson `ls`, `tip`).
+- `LS`: short lessons; the big clock demonstrates while the card explains. `climb` is the Challenge Climb intro.
+- Rewards: `AV` (12 SVG animal avatars, unlocked by level) and `BD` (16 SVG badges with rules `r(p)`).
+- Data: `DB` = {mode, cur, players[], snd, voice, slow, cs, bkAt, E (explore settings)} in localStorage key
+  `clock-school-v3`. Each player: {id, name (unique, case-insensitive), av, upd, p (progress)}.
+- Account sync (Claude artifact only, when signed in): one private doc per player in `data/users/<id>`; newer `upd` wins,
+  practice days merge by max, same-name players merge keeping more stars. Standalone uses device storage only.
+- Journey: questions alternate read ("What time?") and set ("Set the clock"); 25% bonus review questions weighted
+  to weak five-minute sectors (`P.sect`, the heatmap).
+- Challenge Climb (placement): checkpoints `CPS` = [3,6,9,12,15,18,21,23], best of 3 at each. A miss shows the answer
+  and still gives a star. The child starts just above the last passed checkpoint.
+- Calibration: in the first 6 questions after placement, 3 first-try misses move back one level (by design).
+- Unlock: 8 of the last 10 first-try answers right at the level, or the first 4 right and quick.
+- Wrong answers: read options turn red with a cross; each wrong Check shakes the card and changes the red hint;
+  "Show me" appears after 3 tries. Hints detect past/to mix-ups.
+- Practice time: each gap between taps in the game counts, capped at 45 s; pauses when the app is hidden.
+- Voice: Claude `tts` voices when available, else the best en-GB device voice (`vScore`). Never fall back to the
+  device voice after the viewer turned Claude reading off (`not_granted`).
+- Backup codes: `CLOCK1.` + base64url(deflate(JSON of players)) (or `CLOCK0.` uncompressed). Restore merges, never loses progress.
+
+## Testing
+Serve the folder (`python3 -m http.server`) and drive it with Playwright/Chromium. Check: no console errors, the
+one-screen fit at several sizes, and a journey run from the climb to the top level.

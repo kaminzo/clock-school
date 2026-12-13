@@ -12,11 +12,13 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
 
 ## Rules that matter
 - One screen, no scrolling, at every size from 375x600 phones to desktops. Portrait stacks header, tabs, clock, card;
-  landscape puts the clock on the left. The card's views (explore, read, set, lesson) share one grid cell, so the card
+  landscape puts the clock on the left. The card's views (explore, read, set, learn, lesson) share one grid cell, so the card
   height is the tallest view and the clock size doesn't jump between questions. Sheets (dialogs) may scroll only on
   landscape phones.
 - Copy is British English, short and kind, for young readers. Never use the em dash character anywhere.
-- Light and dark themes come from `light-dark()` CSS variables; the Colours switch sets `data-cs` on the root.
+- Themes are plain CSS variables on `:root`. `applyCs()` sets `data-mode` (light or dark) from the Colours switch (`data-cs`),
+  the Claude viewer's `data-theme` and the device setting, and re-checks when the app comes back to the screen.
+  A `prefers-color-scheme` rule covers the moment before the script runs. Don't use `light-dark()`: it didn't switch on iPad.
 - Values from storage, backup codes or other devices are text, never markup: escape with `esc()` or use textContent.
 
 ## How it works (script sections, in order)
@@ -24,21 +26,25 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
 - `LV`: the 23 journey levels (minute set `ms`, face options `ring`, `half`, `nums`, format `fmt`, lesson `ls`, `tip`).
 - `LS`: short lessons; the big clock demonstrates while the card explains. `climb` is the Challenge Climb intro.
 - Rewards: `AV` (12 SVG animal avatars, unlocked by level) and `BD` (16 SVG badges with rules `r(p)`).
-- Data: `DB` = {mode, cur, players[], snd, voice, slow, cs, bkAt, E (explore settings)} in localStorage key
+- Modes are tabs: Journey (default), Explore, Learn (lesson list; lessons play on the big clock).
+- Data: `DB` = {ver, mode, cur, players[], snd, voice, slow, cs, bkAt, E (explore settings)} in localStorage key
   `clock-school-v3`. Each player: {id, name (unique, case-insensitive), av, upd, p (progress)}.
 - Account sync (Claude artifact only, when signed in): one private doc per player in `data/users/<id>`; newer `upd` wins,
   practice days merge by max, same-name players merge keeping more stars. Standalone uses device storage only.
 - Journey: questions alternate read ("What time?") and set ("Set the clock"); 25% bonus review questions weighted
   to weak five-minute sectors (`P.sect`, the heatmap).
-- Challenge Climb (placement): checkpoints `CPS` = [3,6,9,12,15,18,21,23], best of 3 at each. A miss shows the answer
-  and still gives a star. The child starts just above the last passed checkpoint.
+- Challenge Climb (placement): 6 steps, `CPS` = [3,7,11,15,19,23]. One right answer passes a step; two misses on a step end
+  the climb. A miss shows the answer and still gives a star. The child starts just above the last passed step.
 - Calibration: in the first 6 questions after placement, 3 first-try misses move back one level (by design).
 - Unlock: 8 of the last 10 first-try answers right at the level, or the first 4 right and quick.
 - Wrong answers: read options turn red with a cross; each wrong Check shakes the card and changes the red hint;
   "Show me" appears after 3 tries. Hints detect past/to mix-ups.
 - Practice time: each gap between taps in the game counts, capped at 45 s; pauses when the app is hidden.
 - Voice: Claude `tts` voices when available, else the best en-GB device voice (`vScore`). Never fall back to the
-  device voice after the viewer turned Claude reading off (`not_granted`).
+  device voice after the viewer turned Claude reading off (`not_granted`). On iPhone and iPad, web pages only see the
+  built-in voices, never downloaded Enhanced or Premium ones (a WebKit limit, not ours).
+- Explore: "Snap to 5" is off by default (dragging moves by the minute); the -5/+5 buttons always move 5 minutes.
+- Day and night: a small sun, sunrise, sunset or moon picture (`DNI`, `setDn`) sits beside am/pm and 24-hour times.
 - Backup codes: `CLOCK1.` + base64url(deflate(JSON of players)) (or `CLOCK0.` uncompressed). Restore merges, never loses progress.
 
 ## Testing

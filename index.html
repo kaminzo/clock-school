@@ -421,6 +421,7 @@ button.awi svg{width:46px;height:46px}
       <div class="chips"><button id="o-snd">Sound effects</button></div>
       <p class="small" id="o-vhelp"></p>
       <div class="row"><span class="lab" id="o-cl">Colours</span><div class="seg s3" id="o-cs" role="group" aria-labelledby="o-cl"><button data-v="auto">Match device</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+      <p class="small" id="o-csn" style="margin:0"></p>
     </div>
     <div class="ptab off" id="gt-d">
       <div class="dgate" id="d-gate">
@@ -1201,6 +1202,7 @@ function oRender(){const e=E();
   $$('#o-nums button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===e.nums)));
   $$('#o-dfmt button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===e.dfmt)));
   $$('#o-cs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===DB.cs)));
+  {const t=document.documentElement.dataset.theme;$('#o-csn').textContent=DB.cs!=='auto'?'':t?"Following Claude's light or dark setting.":darkQ.matches?'This device says it is in dark mode, so Clock School is dark.':"This device says it is in light mode. If it's really in dark mode, close Clock School fully and open it again."}
   $$('#o-tog button').forEach(b=>b.setAttribute('aria-pressed',String(!!e[b.dataset.k])));
   $('#o-snd').setAttribute('aria-pressed',String(DB.snd));
   $$('#o-rate button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='slow')===DB.slow)));

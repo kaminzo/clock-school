@@ -154,6 +154,13 @@ textarea{font:16px/1.3 Andika,sans-serif;color:var(--ink);background:var(--card)
 textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #bk-out{font-size:13px;word-break:break-all}
 .plinks{display:flex;gap:14px}
+#insd .sheet{gap:12px}
+.inhead{display:flex;gap:14px;align-items:center}
+.inico{width:56px;height:56px;flex:none;border-radius:14px;box-shadow:0 3px 0 var(--drop)}
+.insteps{margin:0;padding-left:1.4em;display:grid;gap:8px;font:500 17px/1.35 Andika,sans-serif}
+.insteps b{font-weight:700}
+.ini{width:22px;height:22px;vertical-align:-5px;margin:0 3px;color:var(--blue)}
+.inbtns{display:flex;gap:10px;flex-wrap:wrap}
 .ocl{display:grid;gap:11px}
 #gsheet .sheet{gap:11px}
 #gsheet .chips button{min-height:42px;padding:6px 13px;font-size:15px}
@@ -373,6 +380,14 @@ button.awi svg{width:46px;height:46px}
   <p class="err" id="who-err" role="alert" hidden></p>
   <p class="small" id="who-sync" style="margin:0"></p>
   <button class="link" id="who-bk" style="justify-self:start">Back up or move players</button>
+  <button class="link" id="who-in" style="justify-self:start" hidden>Add Clock School to your Home Screen</button>
+</div></dialog>
+
+<dialog id="insd" class="dlg bottom" aria-labelledby="in-t"><div class="sheet">
+  <div class="inhead"><svg class="inico" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ffd23f"/><circle cx="32" cy="32" r="23" fill="#fffaf0" stroke="#1d1a33" stroke-width="4"/><path d="M32 32V17M32 32l-9 6" stroke="#1d1a33" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#e2332a"/></svg><div><h2 id="in-t">Add to Home Screen</h2><p class="small" style="margin:0">Then Clock School opens like an app, full screen, and works without the internet.</p></div></div>
+  <ol class="insteps" id="in-steps"></ol>
+  <p class="small" id="in-note" style="margin:0"></p>
+  <div class="inbtns"><button class="primary" id="in-go" hidden>Install</button><button id="in-later">Not now</button></div>
 </div></dialog>
 
 <dialog id="osheet" class="dlg bottom" aria-labelledby="o-t"><div class="sheet">
@@ -703,7 +718,7 @@ function cleanP(p){const q=newP();if(!p||typeof p!=='object')return q;for(const 
   return q}
 function load(d){if(!d||typeof d!=='object')return;
   if(['explore','journey','learn'].includes(d.mode))DB.mode=d.mode;
-  if(typeof d.snd==='boolean')DB.snd=d.snd;if(typeof d.voice==='string')DB.voice=d.voice.slice(0,300);if(typeof d.slow==='boolean')DB.slow=d.slow;if(['auto','light','dark'].includes(d.cs))DB.cs=d.cs;if(Number.isFinite(+d.bkAt)&&+d.bkAt>0)DB.bkAt=+d.bkAt;
+  if(typeof d.snd==='boolean')DB.snd=d.snd;if(typeof d.voice==='string')DB.voice=d.voice.slice(0,300);if(typeof d.slow==='boolean')DB.slow=d.slow;if(['auto','light','dark'].includes(d.cs))DB.cs=d.cs;if(Number.isFinite(+d.bkAt)&&+d.bkAt>0)DB.bkAt=+d.bkAt;if(d.inst===1)DB.inst=1;
   if(d.E&&typeof d.E==='object'){const e=d.E;for(const k in DB.E)if(typeof e[k]===typeof DB.E[k])DB.E[k]=e[k];
     if(typeof e.dfmt!=='string')DB.E.dfmt=e.dig===false?'off':e.h24?'24':'12';
     if(!['off','12','ap','24'].includes(DB.E.dfmt))DB.E.dfmt='12';
@@ -1309,6 +1324,29 @@ svg.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1,ArrowUp:60
   if(Math.abs(k)===1)nudge(k);else{setClk(clk+k);showTime(clk,220);render()}});
 
 sayBtns();
+/* install guide: only on the standalone site, in a browser tab (not the Home Screen app, not inside Claude) */
+const UA=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAnd=/Android/i.test(UA);
+const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
+let bip=null,inTop=false;try{inTop=window.top===window}catch(e){}
+const canInst=()=>!!document.querySelector('link[rel=manifest]')&&inTop&&!isApp()&&(isIOS||isAnd||!!bip);
+const SHARE='<svg class="ini" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8.5H6.5a1.5 1.5 0 0 0-1.5 1.5v9a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-9a1.5 1.5 0 0 0-1.5-1.5H16M12 3v11M8.5 6.5 12 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',PLUS='<svg class="ini" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',DOTS='<svg class="ini" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18.5" cy="12" r="1.9" fill="currentColor"/></svg>',VDOTS='<svg class="ini" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="18.5" r="1.9" fill="currentColor"/></svg>';
+function inRender(){let st,note='';const go=$('#in-go');go.hidden=!bip;
+  if(isIOS){const ch=/CriOS/.test(UA),other=/FxiOS|EdgiOS/.test(UA);
+    st=[ch?`Tap Share ${SHARE} in the address bar.`:other?`Tap the menu ${DOTS}, then Share ${SHARE}.`:`Tap Share ${SHARE}. If you can't see it, tap ${DOTS} first.`,
+      `Scroll down and tap <b>Add to Home Screen</b> ${PLUS}.`,'Leave <b>Open as Web App</b> on, if you see it, and tap <b>Add</b>.'];
+    note='Then open Clock School from your Home Screen and add your players there. Players added in the browser stay in the browser, but a backup code can move them.'}
+  else if(bip){st=['Tap <b>Install</b> below.','Then open Clock School from your Home Screen or app list.'];note='Your players come with it.'}
+  else if(/SamsungBrowser/.test(UA)){st=['Tap the menu at the bottom.','Tap <b>Add page to</b>, then <b>Home screen</b>.'];note='Your players come with it.'}
+  else{st=[`Tap the menu ${VDOTS} at the top.`,'Tap <b>Add to Home screen</b> or <b>Install app</b>.','Tap <b>Install</b> or <b>Add</b>.'];note='Your players come with it.'}
+  $('#in-steps').innerHTML=st.map(s=>`<li>${s}</li>`).join('');$('#in-note').textContent=note;$('#who-in').hidden=!canInst()}
+const openIn=()=>{inRender();openD($('#insd'))};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;inRender()});
+addEventListener('appinstalled',()=>{bip=null;DB.inst=1;save();closeD($('#insd'))});
+$('#in-go').addEventListener('click',async()=>{if(!bip)return;const e=bip;bip=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted')closeD($('#insd'))}catch(x){}inRender()});
+$('#in-later').addEventListener('click',()=>closeD($('#insd')));
+$('#insd').addEventListener('close',()=>{DB.inst=1;save();if(!me())openWho()});
+$('#insd').addEventListener('click',e=>{if(e.target===$('#insd'))closeD($('#insd'))});
+$('#who-in').addEventListener('click',()=>{closeD($('#who'));openIn()});
 /* start */
 const boot=d=>{let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   load(saved);if(d&&d.players)load(d);if(!saved&&!(d&&d.players))migrate();
@@ -1316,7 +1354,7 @@ const boot=d=>{let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'n
   try{window.claude?.hot?.snapshot?.(()=>DB)}catch(e){}
   clk=E().t;showTime(clk,0);
   if(DB.mode==='journey'&&P)nextQ();else{if(DB.mode==='journey'){DB.mode='explore';startJ=true}view=DB.mode;render()}
-  if(!DB.players.length||DB.players.length>1)openWho()};
+  inRender();if(canInst()&&!DB.inst)openIn();else if(!DB.players.length||DB.players.length>1)openWho()};
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
 }
 </script>

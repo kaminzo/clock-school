@@ -69,6 +69,11 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   built-in voices, never downloaded Enhanced or Premium ones (a WebKit limit, not ours).
 - Explore: "Snap to 5" is off by default (dragging moves by the minute); the -5/+5 buttons always move 5 minutes.
 - Day and night: a small sun, sunrise, sunset or moon picture (`DNI`, `setDn`) sits beside am/pm and 24-hour times.
+- Install guide (`#insd`): shown once (`DB.inst`) on the first visit in a phone or tablet browser tab, before
+  "Who's playing", with steps for iPhone and iPad (Safari, Chrome, others; on iOS 26 Share is under the ••• menu) and
+  Android (Chrome's own Install button when `beforeinstallprompt` fires, else menu steps). Never shown in the Home
+  Screen app (display-mode standalone) or the Claude version (no manifest, inside a frame). "Add Clock School to your
+  Home Screen" in Who's playing opens it again. On iOS the Home Screen app keeps its own players, separate from Safari.
 - Backup codes: `CLOCK1.` + base64url(deflate(JSON of players)) (or `CLOCK0.` uncompressed). Restore merges, never loses progress.
 
 ## Testing

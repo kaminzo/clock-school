@@ -7,6 +7,8 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
 - `index.html`: the whole app (HTML, CSS and one script). This is the single source of truth.
 - `sw.js`: offline cache. After any change to the app, run `python3 tools/release.py` so devices pick up the new version.
 - `manifest.webmanifest`, icons: Home Screen install. `fonts/`: Fredoka (headings, numbers) and Andika (text), self-hosted.
+- `LICENSE`: all rights reserved (free to use, not to copy); fonts keep their OFL licences. Keep the notice comment
+  at the top of `index.html`.
 - `tools/make-claude-artifact.py OUT.html`: builds the Claude artifact version (same code, Google Fonts, no offline parts).
   That artifact (slug `7cd1e599-d330-4db1-925a-1f736b5ba1a4`) is public and declares the `tts`, `db` and `user` capabilities.
 

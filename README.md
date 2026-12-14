@@ -20,3 +20,6 @@ then **Back up or move players**, copy the backup code, and restore it on the ot
 - `fonts/`: Fredoka and Andika, under the SIL Open Font Licence
 
 Updates go live a minute or two after a push; devices pick them up the next time the app is opened.
+
+## Licence
+Copyright (c) 2026 kaminzo. All rights reserved. The app is free to use, but the code, text and artwork may not be copied or reused without permission. See `LICENSE`. The fonts keep their own SIL Open Font Licence.

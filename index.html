@@ -176,13 +176,14 @@ textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .lb.gate svg,.lki svg{width:15px;height:15px}
 .pday{margin:4px 0 0;display:flex;gap:6px;align-items:flex-start}
 .lki{flex:none;color:var(--soft);padding-top:1px}
-.drow{display:grid;gap:4px;min-width:0}
+.drow{display:grid;gap:4px;min-width:0;overflow:hidden;padding-bottom:1px}
 .dchip{min-width:0;display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:32px;padding:2px 10px;font-size:14px;white-space:nowrap;overflow:hidden;font-weight:500;border-radius:12px;box-shadow:0 3px 0 var(--drop)}
 .dchip::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid currentColor;vertical-align:0}
 .dchip[aria-pressed=true]::before{background:currentColor}
 .dchip[aria-pressed=false]{color:var(--soft);text-decoration:line-through}
-.drow input{width:100%;min-width:0;min-height:38px;padding:4px 8px;font:500 16px Andika,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px}
+.drow input{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:center;min-height:38px;padding:4px 8px;font:500 16px Andika,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px}
 .drow input:disabled{opacity:.45}
+.drow input::-webkit-date-and-time-value{text-align:center;margin:0}
 .lshow .dn{vertical-align:-7px}
 .players.editing{grid-template-columns:minmax(0,1fr)}
 .pe{display:flex;align-items:center;gap:8px}
@@ -551,14 +552,14 @@ const LV=[null,
 const TOP=LV.length-1;
 const topL=p=>p&&p.myDay?TOP:TOP-1;
 /* My day: a grown-up sets the times in Settings; the last level uses them */
-const DAY=[{k:'wake',n:'Wake up',t:420,s:'Show when you wake up',r:'Time to wake up!',q:'When do you wake up?',a:'You wake up at'},
-  {k:'brk',n:'Breakfast',t:450,s:'Show when you have breakfast',r:'Breakfast time!',q:'When do you have breakfast?',a:'You have breakfast at'},
-  {k:'leave',n:'Leave for school',t:505,s:'Show when you leave for school',r:'Time to leave for school!',q:'When do you leave for school?',a:'You leave for school at'},
-  {k:'school',n:'School starts',t:530,s:'Show when school starts',r:'School is starting!',q:'When does school start?',a:'School starts at'},
-  {k:'lunch',n:'Lunch',t:720,s:'Show when you have lunch',r:'Lunchtime!',q:'When do you have lunch?',a:'You have lunch at'},
-  {k:'home',n:'School ends',t:915,s:'Show when school ends',r:'Home time!',q:'When does school end?',a:'School ends at'},
-  {k:'dinner',n:'Dinner',t:1050,s:'Show when you have dinner',r:'Dinner time!',q:'When do you have dinner?',a:'You have dinner at'},
-  {k:'bed',n:'Bedtime',t:1170,s:'Show when you go to bed',r:'Bedtime!',q:'When do you go to bed?',a:'You go to bed at'}];
+const DAY=[{k:'wake',n:'Wake up',t:450,s:'Show when you wake up',r:'Time to wake up!',q:'When do you wake up?',a:'You wake up at'},
+  {k:'brk',n:'Breakfast',t:500,s:'Show when you have breakfast',r:'Breakfast time!',q:'When do you have breakfast?',a:'You have breakfast at'},
+  {k:'leave',n:'Leave for school',t:530,s:'Show when you leave for school',r:'Time to leave for school!',q:'When do you leave for school?',a:'You leave for school at'},
+  {k:'school',n:'School starts',t:540,s:'Show when school starts',r:'School is starting!',q:'When does school start?',a:'School starts at'},
+  {k:'lunch',n:'Lunch',t:750,s:'Show when you have lunch',r:'Lunchtime!',q:'When do you have lunch?',a:'You have lunch at'},
+  {k:'home',n:'School ends',t:930,s:'Show when school ends',r:'Home time!',q:'When does school end?',a:'School ends at'},
+  {k:'dinner',n:'Dinner',t:1125,s:'Show when you have dinner',r:'Dinner time!',q:'When do you have dinner?',a:'You have dinner at'},
+  {k:'bed',n:'Bedtime',t:1230,s:'Show when you go to bed',r:'Bedtime!',q:'When do you go to bed?',a:'You go to bed at'}];
 const dayList=p=>DAY.map(e=>{const o=p&&p.day&&p.day[e.k];return{...e,t:o?o.t:e.t,on:o?o.on:true}});
 const dayOn=p=>{const seen=new Set();return dayList(p).filter(e=>e.on&&!seen.has(e.t)&&seen.add(e.t)).sort((a,b)=>a.t-b.t)};
 const CPS=[3,7,11,15,19,23];
@@ -613,7 +614,7 @@ const LS={
     {t:'The purple numbers inside show the 24-hour times. 13 is next to 1, and 19 is next to 7.',times:[780,1140],show:'24w'},
     {t:'Midnight is 00:00, when a new day begins.',times:[1380,0],show:'24'},
     {t:'To say a 24-hour time in words, take away 12 first. 19:55 is 7:55 pm: five to eight in the evening.',times:[1195],show:'24w'}]},
-  day:{n:'My day',get steps(){const d=dayOn(P),f=k=>d.find(e=>e.k===k),pk=(...ks)=>{const a=ks.map(f).filter(Boolean);return a.length?a:d.length?[d[0]]:[{n:'Bedtime',t:1170}]};
+  day:{n:'My day',get steps(){const d=dayOn(P),f=k=>d.find(e=>e.k===k),pk=(...ks)=>{const a=ks.map(f).filter(Boolean);return a.length?a:d.length?[d[0]]:[{n:'Bedtime',t:1230}]};
     const all=d.length?d:pk('bed'),a=pk('wake','bed'),b=pk('school','home');
     return [{t:'Clocks help us plan the day. These are the times for your school days.',times:all.map(e=>e.t),labs:all.map(e=>e.n+': '+dap(e.t))},
       {t:'Look at the little picture. It shows if a time is in the morning, the afternoon, the evening or the night.',times:a.map(e=>e.t),labs:a.map(e=>e.n+': '+dap(e.t)+' '+per(e.t)[2])},

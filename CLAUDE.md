@@ -27,6 +27,10 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   Level 24 "My day" (`day:1`) asks about the player's own routine (`DAY` defaults, overridden per player) for 3 in 4
   of its questions: "Show when you go to bed", "Bedtime! What time is it?". Players who had finished the old top level
   are moved on to it once, in `cleanP`.
+  Remembering: `p.dk` counts how well each routine time is known (+1 first-try right without a hint, -1 otherwise,
+  0 to 5). From 2, questions are often asked from memory (`Q.mem`): set "When do you go to bed?" with a Hint pill
+  that shows the time, or read "What happens at this time?" with event names as the options. Changing a time in
+  Settings resets that event's count.
 - `LS`: short lessons; the big clock demonstrates while the card explains. `climb` is the Challenge Climb intro.
   `day` builds its steps from the player's times (a getter); steps can carry `labs` (one caption per time).
 - Rewards: `AV` (12 SVG animal avatars, unlocked by level) and `BD` (16 SVG badges with rules `r(p)`).
@@ -35,7 +39,7 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   holds voice, speed, sound effects, colours and the "My day" times for the current player.
 - Data: `DB` = {ver, mode, cur, players[], snd, voice, slow, cs, bkAt, E (explore settings)} in localStorage key
   `clock-school-v3`. Each player: {id, name (unique, case-insensitive), av, upd, p (progress)}. `p.day` holds only the
-  routine times a grown-up changed: {key: {t (minutes), on}}.
+  routine times a grown-up changed: {key: {t (minutes), on}}; `p.dk` = {key: 0 to 5}.
 - Account sync (Claude artifact only, when signed in): one private doc per player in `data/users/<id>`; newer `upd` wins,
   practice days merge by max, same-name players merge keeping more stars. Standalone uses device storage only.
 - Journey: questions alternate read ("What time?") and set ("Set the clock"); 25% bonus review questions weighted

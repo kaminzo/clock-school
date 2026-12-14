@@ -151,6 +151,19 @@ textarea{font:16px/1.3 Andika,sans-serif;color:var(--ink);background:var(--card)
 textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #bk-out{font-size:13px;word-break:break-all}
 .plinks{display:flex;gap:14px}
+.ocl{display:grid;gap:11px}
+#gsheet .sheet{gap:11px}
+#gsheet .chips button{min-height:42px;padding:6px 13px;font-size:15px}
+.dlist{display:grid;gap:7px}
+.drow{display:flex;align-items:center;gap:8px}
+.dchip{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:40px;padding:4px 12px;font-size:15px;font-weight:500;border-radius:12px;box-shadow:0 3px 0 var(--drop)}
+.dchip::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid currentColor;vertical-align:0}
+.dchip[aria-pressed=true]::before{background:currentColor}
+.dchip[aria-pressed=false]{color:var(--soft);text-decoration:line-through}
+.drow input{flex:none;width:136px;min-height:40px;padding:4px 8px;font:500 16px Andika,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px}
+.drow input:disabled{opacity:.45}
+@media(min-width:560px){.dlist{grid-template-columns:1fr 1fr;column-gap:16px}}
+.lshow .dn{vertical-align:-7px}
 .players.editing{grid-template-columns:minmax(0,1fr)}
 .pe{display:flex;align-items:center;gap:8px}
 .pe .av{width:40px;height:40px}
@@ -245,7 +258,7 @@ button.awi svg{width:46px;height:46px}
 @media(max-width:480px){.lt{font-size:19px}h1{display:none}.status{margin-left:auto}.tabs button{font-size:16px}.card{--oh:78px}[data-sz=a] .card{--oh:60px}[data-sz=c] .card{--oh:96px}.opt{font-size:16px;padding:8px 32px 8px 10px}.btns button{padding:8px 14px}.dig{font-size:18px}.status{padding:4px 10px 4px 5px;gap:6px}.mbar{width:36px}.me{max-width:9.5em}.heatrow svg{width:124px;height:124px}.sheet{gap:12px}.who h2{font-size:22px}.avbtn{width:50px;height:50px}}
 @media(max-height:620px){.tip{display:none}.dig{margin:0}.btns{margin-top:8px}.tabs button{min-height:40px}.ltext{min-height:2.7em}}
 @media(max-height:640px){#psheet .sheet{gap:9px;padding:14px 18px}#psheet .badge.big{width:44px;height:44px;font-size:22px}#psheet .lb{width:28px;height:28px;font-size:13px}.heatrow svg{width:110px;height:110px}.stats div{padding:6px 10px}.stats dd{font-size:18px}.lu .medal{width:56px;height:56px}.lu h2{font-size:30px}}
-@media(max-height:640px){#osheet .sheet{gap:8px;padding:14px 18px}#osheet .seg button,#osheet .chips button{min-height:38px}#osheet .learn button{min-height:38px}#osheet h2{font-size:24px}#osheet .row{gap:5px}}
+@media(max-height:640px){#osheet .sheet,#gsheet .sheet{gap:8px;padding:14px 18px}#osheet .seg button,#osheet .chips button,#gsheet .seg button,#gsheet .chips button{min-height:38px}#osheet h2,#gsheet h2{font-size:24px}#osheet .row,#gsheet .row{gap:5px}.ocl{gap:8px}.dlist{gap:5px}.dchip,.drow input{min-height:36px}}
 @media(max-height:480px){h1{display:none}.app{row-gap:4px}.qrow,.icon,.status,.me{min-height:40px}.icon{min-width:40px}.tabs button{min-height:38px}.card{padding:8px 14px;--oh:54px}[data-sz=c] .card{--oh:72px}.opt{font-size:16px;padding:6px 12px}.say{min-height:1.2em}.tip{display:none}.btns{margin-top:6px}.btns button{min-height:44px;padding:8px 14px}.ltext{min-height:2.7em}.lshow{min-height:1.2em}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}.pop{animation:none}button{transition:none}.mbar i,.meter i{transition:none}}
 </style>
@@ -345,25 +358,34 @@ button.awi svg{width:46px;height:46px}
 
 <dialog id="osheet" class="dlg bottom" aria-labelledby="o-t"><div class="sheet">
   <div class="shead"><h2 id="o-t">Clock options</h2><button class="primary" id="o-done">Done</button></div>
-  <div class="seg s2" id="o-tabs" role="group" aria-label="Show"><button data-t="c" aria-pressed="true">Clock</button><button data-t="s">Sound</button></div>
-  <div class="ptabs">
-    <div class="ptab" id="ot-c">
+  <div class="ocl" id="ot-c">
       <div class="row"><span class="lab" id="o-nl">Hour numbers</span><div class="seg" id="o-nums" role="group" aria-labelledby="o-nl"><button data-v="full">1 to 12</button><button data-v="four">Just 4</button><button data-v="none">None</button><button data-v="roman">Roman</button></div></div>
       <div class="row"><span class="lab" id="o-dl">Digital time</span><div class="seg" id="o-dfmt" role="group" aria-labelledby="o-dl"><button data-v="off">Off</button><button data-v="12">12-hour</button><button data-v="ap">am / pm</button><button data-v="24">24-hour</button></div></div>
-      <div class="row"><span class="lab" id="o-cl">Colours</span><div class="seg s3" id="o-cs" role="group" aria-labelledby="o-cl"><button data-v="auto">Match device</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
       <div class="row"><span class="lab" id="o-sl">Show</span><div class="chips" id="o-tog" role="group" aria-labelledby="o-sl"><button data-k="ring">Minute numbers</button><button data-k="half">Past and to</button><button data-k="words">Words</button><button data-k="snap">Snap to 5</button></div></div>
-    </div>
-    <div class="ptab off" id="ot-s">
+  </div>
+</div></dialog>
+
+<dialog id="gsheet" class="dlg bottom" aria-labelledby="g-t"><div class="sheet">
+  <div class="shead"><h2 id="g-t">Settings</h2><button class="primary" id="g-done">Done</button></div>
+  <div class="seg s2" id="g-tabs" role="group" aria-label="Show"><button data-t="s" aria-pressed="true">Sound and colours</button><button data-t="d">My day</button></div>
+  <div class="ptabs">
+    <div class="ptab" id="gt-s">
       <div class="row"><label class="lab" for="o-voice">Voice</label><select id="o-voice"></select></div>
       <div class="vrow"><div class="seg s2" id="o-rate" role="group" aria-label="Speaking speed"><button data-v="slow">Slower</button><button data-v="normal">Normal</button></div><button class="primary" id="o-try">Try it</button></div>
       <div class="chips"><button id="o-snd">Sound effects</button></div>
       <p class="small" id="o-vhelp"></p>
+      <div class="row"><span class="lab" id="o-cl">Colours</span><div class="seg s3" id="o-cs" role="group" aria-labelledby="o-cl"><button data-v="auto">Match device</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+    </div>
+    <div class="ptab off" id="gt-d">
+      <p class="small" id="d-info" style="margin:0"></p>
+      <div class="dlist" id="d-list"></div>
+      <button class="link" id="d-reset" style="justify-self:start">Use the usual times</button>
     </div>
   </div>
 </div></dialog>
 
 <dialog id="psheet" class="dlg bottom" aria-labelledby="p-t"><div class="sheet">
-  <div class="shead"><div class="who"><button class="avbtn" id="p-av" aria-label="Change avatar"></button><div><h2 id="p-t">Progress</h2><button class="link" id="p-avl">Change avatar</button></div></div><button class="primary" id="p-done">Done</button></div>
+  <div class="shead"><div class="who"><button class="avbtn" id="p-av" aria-label="Change avatar"></button><div><h2 id="p-t">Progress</h2><span class="plinks"><button class="link" id="p-avl">Change avatar</button><button class="link" id="p-set">Settings</button></span></div></div><button class="primary" id="p-done">Done</button></div>
   <div class="seg" id="p-tabs" role="group" aria-label="Show"><button data-t="j" aria-pressed="true">Journey</button><button data-t="b">Badges</button><button data-t="m">Clock map</button><button data-t="t">Time</button></div>
   <div class="ptabs">
     <div class="ptab" id="pt-j">
@@ -466,8 +488,20 @@ const LV=[null,
   {n:'Digital times',ms:ALL,fmt:'d',ls:'digital'},
   {n:'am and pm',ms:ALL,fmt:'ap',ls:'ampm'},
   {n:'24-hour clock',ms:F5,fmt:'h24',ls:'h24'},
-  {n:'24-hour, any minute',ms:ALL,fmt:'h24',tip:'Any minute of the day, on the 24-hour clock.'}];
+  {n:'24-hour, any minute',ms:ALL,fmt:'h24',tip:'Any minute of the day, on the 24-hour clock.'},
+  {n:'My day',ms:ALL,fmt:'ap',ls:'day',day:1}];
 const TOP=LV.length-1;
+/* My day: a grown-up sets the times in Settings; the last level uses them */
+const DAY=[{k:'wake',n:'Wake up',t:420,s:'Show when you wake up',r:'Time to wake up!'},
+  {k:'brk',n:'Breakfast',t:450,s:'Show when you have breakfast',r:'Breakfast time!'},
+  {k:'leave',n:'Leave for school',t:505,s:'Show when you leave for school',r:'Time to leave for school!'},
+  {k:'school',n:'School starts',t:530,s:'Show when school starts',r:'School is starting!'},
+  {k:'lunch',n:'Lunch',t:720,s:'Show when you have lunch',r:'Lunchtime!'},
+  {k:'home',n:'School ends',t:915,s:'Show when school ends',r:'Home time!'},
+  {k:'dinner',n:'Dinner',t:1050,s:'Show when you have dinner',r:'Dinner time!'},
+  {k:'bed',n:'Bedtime',t:1170,s:'Show when you go to bed',r:'Bedtime!'}];
+const dayList=p=>DAY.map(e=>{const o=p&&p.day&&p.day[e.k];return{...e,t:o?o.t:e.t,on:o?o.on:true}});
+const dayOn=p=>{const seen=new Set();return dayList(p).filter(e=>e.on&&!seen.has(e.t)&&seen.add(e.t)).sort((a,b)=>a.t-b.t)};
 const CPS=[3,7,11,15,19,23];
 const pool=L=>[...new Set(LV.slice(1,L+1).flatMap(l=>l.ms))];
 const fmtOf=L=>LV[L].fmt||'w';
@@ -516,7 +550,12 @@ const LS={
     {t:'A day has 24 hours, so the hour hand goes round twice every day.',times:[0,180,360,540,720,900,1080,1260],show:'24'},
     {t:'In the morning, 24-hour times look the same: 9:15 am is 09:15.',times:[555],show:'24w'},
     {t:"After midday, add 12 to the hour. 1 pm is 13:00 and 4 pm is 16:00.",times:[780,840,900,960],show:'24w'},
-    {t:'Midnight is 00:00, when a new day begins.',times:[1380,0],show:'24'}]}};
+    {t:'Midnight is 00:00, when a new day begins.',times:[1380,0],show:'24'}]},
+  day:{n:'My day',get steps(){const d=dayOn(P),f=k=>d.find(e=>e.k===k),pk=(...ks)=>{const a=ks.map(f).filter(Boolean);return a.length?a:d.length?[d[0]]:[{n:'Bedtime',t:1170}]};
+    const all=d.length?d:pk('bed'),a=pk('wake','bed'),b=pk('school','home');
+    return [{t:'Clocks help us plan the day. These are the times for your school days.',times:all.map(e=>e.t),labs:all.map(e=>e.n+': '+dap(e.t))},
+      {t:'Look at the little picture. It shows if a time is in the morning, the afternoon, the evening or the night.',times:a.map(e=>e.t),labs:a.map(e=>e.n+': '+dap(e.t)+' '+per(e.t)[2])},
+      {t:'A grown-up can change these times in Settings, so they match your day.',times:b.map(e=>e.t),labs:b.map(e=>e.n+': '+dap(e.t))}]}}};
 const showText=(t,s)=>s==='d'?dig(t):s==='dw'?dig(t)+' is '+words(t):s==='ap'?dap(t)+' is '+words(t)+' '+per(t)[2]:s==='24'?dig24(t)+' '+per(t)[2]:s==='24w'?dig24(t)+' is '+dap(t):cap(words(t));
 
 /* rewards: animal avatars and badges, all drawn here */
@@ -548,7 +587,7 @@ const BD=[
   {id:'roman',n:'Roman Ruler',d:'Read Roman numerals.',sh:'shield',c:'#b07800',g:'XII',r:p=>reach(p)>=20},
   {id:'digital',n:'Digital Whizz',d:'Matched digital times to the clock.',sh:'hex',c:'#0b7fd6',g:'7:35',r:p=>reach(p)>=21},
   {id:'ampm',n:'Sun and Moon',d:'Knows am from pm.',sh:'circle',c:'#f5a300',ic:'sun',r:p=>reach(p)>=22},
-  {id:'h24',n:'24-Hour Hero',d:'Mastered the 24-hour clock.',sh:'burst',c:'#d6338a',g:'24',r:p=>p.done},
+  {id:'h24',n:'24-Hour Hero',d:'Mastered the 24-hour clock.',sh:'burst',c:'#d6338a',g:'24',r:p=>reach(p)>=24||p.done},
   {id:'roll',n:'On a Roll',d:'5 right in a row.',sh:'circle',c:'#e2332a',ic:'flame',r:p=>p.best>=5},
   {id:'unstop',n:'Unstoppable',d:'15 right in a row.',sh:'shield',c:'#7b3fe4',ic:'flame',r:p=>p.best>=15},
   {id:'speedy',n:'Speedy',d:'5 quick right answers in a row.',sh:'hex',c:'#f08a00',ic:'bolt',r:p=>p.bestFast>=5},
@@ -573,7 +612,7 @@ function badgeSVG(b,on){const c=on?b.c:'#d9d2c0',dk=on?shade(b.c,.72):'#c4bca8',
   return `<svg viewBox="0 0 64 72" aria-hidden="true">${s}</svg>`}
 
 /* data: players, each with their own journey */
-const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{}});
+const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{}});
 const DB={ver:2,mode:'journey',cur:null,players:[],snd:true,voice:'',slow:false,cs:'auto',E:{t:195,nums:'full',ring:true,half:false,words:true,dfmt:'12',snap:false}};
 const KEY='clock-school-v3';
 let P=null;
@@ -592,7 +631,10 @@ function cleanP(p){const q=newP();if(!p||typeof p!=='object')return q;for(const 
   q.gotAv=Array.isArray(p.gotAv)?p.gotAv.filter(x=>AV.some(a=>a.id===x)):[...FREE];
   q.pending=p.pending&&['up','down','placed','master','award'].includes(p.pending.type)?{type:p.pending.type,level:n0(p.pending.level,1,TOP,1),aw:Array.isArray(p.pending.aw)?p.pending.aw.filter(x=>typeof x==='string'):[]}:null;
   q.lsDue=typeof p.lsDue==='string'&&LS[p.lsDue]?p.lsDue:p.lsDue===undefined&&!q.placed?'climb':null;
-  if(q.placed&&q.lsDue==='climb')q.lsDue=null;return q}
+  q.day={};if(p.day&&typeof p.day==='object'&&!Array.isArray(p.day))for(const e of DAY){const o=p.day[e.k];if(o&&typeof o==='object')q.day[e.k]={t:n0(o.t,0,1439,e.t),on:o.on!==false}}
+  if(q.placed&&q.lsDue==='climb')q.lsDue=null;
+  if(q.done&&q.placed&&q.level<TOP){q.done=false;q.level=TOP;q.hist[TOP]=[];q.calib=null;q.pending={type:'up',level:TOP,aw:q.pending?q.pending.aw:[]};q.lsDue=LV[TOP].ls}
+  return q}
 function load(d){if(!d||typeof d!=='object')return;
   if(['explore','journey','learn'].includes(d.mode))DB.mode=d.mode;
   if(typeof d.snd==='boolean')DB.snd=d.snd;if(typeof d.voice==='string')DB.voice=d.voice.slice(0,300);if(typeof d.slow==='boolean')DB.slow=d.slow;if(['auto','light','dark'].includes(d.cs))DB.cs=d.cs;if(Number.isFinite(+d.bkAt)&&+d.bkAt>0)DB.bkAt=+d.bkAt;
@@ -756,12 +798,15 @@ const hist=()=>P.hist[P.level]||(P.hist[P.level]=[]);
 const prog=()=>P.done?8:Math.min(8,hist().filter(x=>x.c).length);
 const pre=()=>Q.kind==='place'?`Step ${P.climb.ci+1} of ${CPS.length}: `:Q.kind==='review'?'Bonus: ':'';
 const tText=t=>Q.fmt==='h24'?dig24(t):Q.fmt==='ap'?dap(t):Q.fmt==='d'?dig(t):cap(words(t));
-const readPrompt=()=>pre()+(Q.fmt==='h24'?per(Q.t)[1]+". What's the 24-hour time?":Q.fmt==='ap'?per(Q.t)[1]+'. What time is it?':'What time does the clock show?');
+const readPrompt=()=>pre()+(Q.ev?Q.ev.r+' What time is it?':Q.fmt==='h24'?per(Q.t)[1]+". What's the 24-hour time?":Q.fmt==='ap'?per(Q.t)[1]+'. What time is it?':'What time does the clock show?');
 function newQ(){if(!P.placed)P.level=CPS[P.climb.ci];let kind=P.placed?'main':'place',lvl=P.level,m;
   if(P.placed&&P.level>1&&Math.random()<.25){kind='review';const pairs=[];for(let l=1;l<P.level;l++)LV[l].ms.forEach(x=>pairs.push([l,x]));const p=wpick(pairs,x=>weak(x[1]));lvl=p[0];m=p[1]}
   const fmt=fmtOf(lvl),day=fmt==='h24'||fmt==='ap';let t,g=0;
   do{const mm=m!==undefined?m:wpick(LV[lvl].ms,weak);const h=day?(Math.random()<.6?12+rnd(12):rnd(12)):rnd(12);t=h*60+mm}while((t===lastT||mod(t,720)===mod(clk,720))&&g++<40);
-  lastT=t;Q={t,lvl,kind,fmt,first:true,done:false,start:performance.now()}}
+  if(kind==='main'&&LV[lvl].day&&Math.random()<.75){const evs=dayOn(P).filter(e=>e.k!==lastEv&&mod(e.t,720)!==mod(clk,720));
+    if(evs.length){const ev=pick(evs);lastEv=ev.k;t=ev.t;lastT=t;Q={t,lvl,kind,fmt,ev,first:true,done:false,start:performance.now()};return}}
+  lastEv='';lastT=t;Q={t,lvl,kind,fmt,first:true,done:false,start:performance.now()}}
+let lastEv='';
 function options(){const t=Q.t,m=t%60;
   if(Q.fmt==='h24'||Q.fmt==='ap'){const F=Q.fmt==='ap'?dap:dig24,c=[t+60,t-60];
     if(Q.fmt==='ap'||t<780)c.unshift(t+720);if(m&&m<30)c.push(t-2*m);if(m>30)c.push(t+2*(60-m));
@@ -820,7 +865,7 @@ function nextQ(){if(!P)return openWho();
     say('read',readPrompt(),false);$('#v-read .next').hidden=true;setDn('dn-read',Q.fmt==='h24'||Q.fmt==='ap'?Q.t:null)}
   else{$('#target').textContent=tText(Q.t);
     $('#tdig').textContent=Q.fmt==='h24'||Q.fmt==='ap'?per(Q.t)[2]:Q.fmt==='d'?'':dig(Q.t);
-    say('set',pre()+'Move the hands to show',false);setDone(false);setDn('dn-set',Q.fmt==='h24'||Q.fmt==='ap'?Q.t:null)}
+    say('set',pre()+(Q.ev?Q.ev.s:'Move the hands to show'),false);setDone(false);setDn('dn-set',Q.fmt==='h24'||Q.fmt==='ap'?Q.t:null)}
   render()}
 function win(v,msg){P.stars++;P.streak++;P.best=Math.max(P.best,P.streak);tones([784,1175]);popStar();
   say(v,P.streak>=5&&P.streak%5===0?P.streak+' in a row!':msg,true);
@@ -839,10 +884,11 @@ const loc=(m,h,n)=>m===0?'to the '+h:m<30?'just past the '+h:m===30?'halfway bet
 let lsTimer=0;
 function startLesson(id,ctx){clearTimeout(lsTimer);L={id,i:0,ctx};view='lesson';
   $('#ls-title').textContent=LS[id].n;$('#ls-dots').innerHTML=LS[id].steps.map(()=>'<i></i>').join('');$('#ls-skip').textContent=id==='climb'?'Start now':'Skip';lessonStep()}
-function lessonStep(){clearTimeout(lsTimer);const sp=LS[L.id].steps,s=sp[L.i];
+function lessonStep(){clearTimeout(lsTimer);const sp=LS[L.id].steps,s=sp[Math.min(L.i,sp.length-1)];
   $('#ls-text').textContent=s.t;$$('#ls-dots i').forEach((d,i)=>d.classList.toggle('on',i===L.i));
   $('#ls-back').hidden=L.i===0;$('#ls-next').textContent=L.i<sp.length-1?'Next':L.id==='climb'?'Start the climb':L.ctx==='journey'?"Let's play":'Done';
-  let k=0;const tick=()=>{clk=s.times[k];showTime(clk,700);$('#ls-show').textContent=s.sh||showText(clk,s.show);k=(k+1)%s.times.length;if(s.times.length>1)lsTimer=setTimeout(tick,1900)};
+  let k=0;const tick=()=>{clk=s.times[k];showTime(clk,700);const txt=s.labs?s.labs[k]:s.sh||showText(clk,s.show),dn=!s.sh&&(s.labs||['ap','24','24w'].includes(s.show));
+    $('#ls-show').innerHTML=(dn?`<span class="dn">${DNI[dnKey(clk)]}</span>`:'')+esc(txt);k=(k+1)%s.times.length;if(s.times.length>1)lsTimer=setTimeout(tick,1900)};
   tick();render()}
 function endLesson(){clearTimeout(lsTimer);const ctx=L&&L.ctx;L=null;
   if(ctx==='journey'){P.lsDue=null;nextQ()}else{view=ctx==='learn'?'learn':'explore';clk=E().t;showTime(clk,500);render()}}
@@ -853,7 +899,7 @@ $('#ls-skip').addEventListener('click',endLesson);
 /* dialogs */
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
 const closeD=d=>{try{d.close()}catch(e){d.removeAttribute('open')}};
-['who','osheet','psheet','avd'].forEach(id=>{const d=$('#'+id);d.addEventListener('click',e=>{if(e.target===d&&(id!=='who'||me()))closeD(d)})});
+['who','osheet','gsheet','psheet','avd'].forEach(id=>{const d=$('#'+id);d.addEventListener('click',e=>{if(e.target===d&&(id!=='who'||me()))closeD(d)})});
 $('#who').addEventListener('cancel',e=>{if(!me())e.preventDefault()});
 
 /* celebrations: level ups and rewards */
@@ -960,15 +1006,15 @@ $('#av-done').addEventListener('click',()=>closeD($('#avd')));
 $('#p-av').addEventListener('click',openAv);$('#p-avl').addEventListener('click',openAv);
 
 /* explore options */
-let otab='c';
+let gtab='s';
 const darkQ=matchMedia('(prefers-color-scheme: dark)');
 const applyCs=()=>{const r=document.documentElement,t=r.dataset.theme,dark=DB.cs==='dark'||(DB.cs!=='light'&&(t==='dark'||(t!=='light'&&darkQ.matches)));r.dataset.mode=dark?'dark':'light';if(DB.cs==='auto')delete r.dataset.cs;else r.dataset.cs=DB.cs;const m=document.querySelector('meta[name=theme-color]');if(m)try{m.content=getComputedStyle(document.body).backgroundColor}catch(e){}};
 try{darkQ.addEventListener('change',()=>applyCs())}catch(e){try{darkQ.addListener(()=>applyCs())}catch(x){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyCs()});addEventListener('pageshow',()=>applyCs());addEventListener('focus',()=>applyCs());
 try{new MutationObserver(()=>applyCs()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 function oRender(){const e=E();
-  $$('#o-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===otab)));
-  ['c','s'].forEach(t=>{const el=$('#ot-'+t);el.classList.toggle('off',t!==otab);el.inert=t!==otab});
+  $$('#g-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===gtab)));
+  ['s','d'].forEach(t=>{const el=$('#gt-'+t);el.classList.toggle('off',t!==gtab);el.inert=t!==gtab});
   $$('#o-nums button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===e.nums)));
   $$('#o-dfmt button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===e.dfmt)));
   $$('#o-cs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===DB.cs)));
@@ -984,7 +1030,18 @@ function oRender(){const e=E();
 $('#lessons').innerHTML=Object.keys(LS).filter(k=>!LS[k].hide).map(k=>`<button data-l="${k}">${LS[k].n}</button>`).join('');
 $('#optsBtn').addEventListener('click',()=>{oRender();openD($('#osheet'))});
 $('#o-done').addEventListener('click',()=>closeD($('#osheet')));
-$('#o-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;otab=b.dataset.t;oRender()});
+$('#g-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gtab=b.dataset.t;oRender();dRender()});
+const openSettings=()=>{oRender();dRender();openD($('#gsheet'))};
+$('#p-set').addEventListener('click',()=>{closeD($('#psheet'));openSettings()});
+$('#g-done').addEventListener('click',()=>closeD($('#gsheet')));
+function dRender(){const pl=me();
+  $('#d-info').textContent=pl?`For a grown-up: put in ${pl.name}'s school-day times. They come up in the last level of the journey. Tap a name to leave it out.`:'Choose a player first.';
+  $('#d-list').innerHTML=dayList(P).map(e=>`<div class="drow"><button class="dchip" data-k="${e.k}" aria-pressed="${e.on}">${e.n}</button><input type="time" data-k="${e.k}" value="${dig24(e.t)}" aria-label="${e.n} time"${e.on?'':' disabled'}></div>`).join('');
+  $$('#d-list button,#d-list input').forEach(x=>x.disabled=x.disabled||!P);$('#d-reset').hidden=!P||!Object.keys(P.day).length}
+const dSet=(k,o)=>{if(!P)return;const cur=dayList(P).find(e=>e.k===k);P.day[k]={t:cur.t,on:cur.on,...o};const d=DAY.find(e=>e.k===k);if(P.day[k].t===d.t&&P.day[k].on)delete P.day[k];save();dRender()};
+$('#d-list').addEventListener('click',e=>{const b=e.target.closest('.dchip');if(!b)return;dSet(b.dataset.k,{on:b.getAttribute('aria-pressed')!=='true'})});
+$('#d-list').addEventListener('change',e=>{const i=e.target.closest('input');if(!i)return;const m=/^(\d\d):(\d\d)/.exec(i.value);if(!m){dRender();return}dSet(i.dataset.k,{t:(+m[1])*60+(+m[2])})});
+$('#d-reset').addEventListener('click',()=>{if(!P)return;P.day={};save();dRender()});
 $('#o-nums').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E().nums=b.dataset.v;oRender();render()});
 $('#o-dfmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E().dfmt=b.dataset.v;oRender();render()});
 $('#o-tog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;E()[k]=!E()[k];oRender();render()});
@@ -1064,7 +1121,7 @@ $$('.sayit').forEach(b=>b.addEventListener('click',()=>{if(ttsState!=='idle'||de
   if(view==='lesson'&&L)return speak(LS[L.id].steps[L.i].t);
   if(view==='explore'||!Q)return speak("It's "+words(clk)+(halfDay()?' '+per(clk)[2]:'')+'.');
   const tt=Q.fmt==='h24'?dig24(Q.t)+' '+per(Q.t)[2]:Q.fmt==='ap'?dap(Q.t):Q.fmt==='d'?dig(Q.t):words(Q.t);
-  speak(view==='read'?(Q.done?"It's "+tt+'.':readPrompt()):(Q.done?"That's "+tt+'.':'Can you show '+tt+'?'))}));
+  speak(view==='read'?(Q.done?"It's "+tt+'.':readPrompt()):(Q.done?"That's "+tt+'.':Q.ev?Q.ev.s+', at '+tt+'.':'Can you show '+tt+'?'))}));
 const setClk=t=>{clk=mod(t,1440);if(view==='explore')E().t=clk};
 const nudge=(d,s)=>{if(!live())return;const st=s||step();setClk(d>0?Math.floor(clk/st)*st+st:Math.ceil(clk/st)*st-st);showTime(clk,220);render()};
 $$('.step').forEach(b=>b.addEventListener('click',()=>nudge(+b.dataset.d,view==='set'&&Q?stepOf(Q.lvl):5)));

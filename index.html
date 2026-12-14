@@ -243,6 +243,9 @@ textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .who{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .who h2{font-size:26px}
 .who .link{min-height:30px;padding:0}
+.link.due::after{content:'';display:inline-block;width:9px;height:9px;margin-left:6px;border-radius:50%;background:#ff8a00;vertical-align:1px}
+#gkd .sheet{gap:10px}
+#bkd .vrow button{white-space:nowrap}
 .avbtn{padding:0;width:58px;height:58px;min-height:0;border-radius:50%;flex:none;overflow:hidden;box-shadow:0 3px 0 var(--drop)}
 .players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pw{position:relative;display:grid}
@@ -394,7 +397,16 @@ button.awi svg{width:46px;height:46px}
   <p class="err" id="who-err" role="alert" hidden></p>
   <p class="small" id="who-sync" style="margin:0"></p>
   <button class="link" id="who-bk" style="justify-self:start">Back up or move players</button>
+  <p class="small" id="who-warn" style="margin:0" hidden>In a Safari tab, progress can be cleared after a week away. On the Home Screen it stays safe.</p>
   <button class="link" id="who-in" style="justify-self:start" hidden>Add Clock School to your Home Screen</button>
+</div></dialog>
+
+<dialog id="gkd" class="dlg bottom" aria-labelledby="gk-t"><div class="sheet">
+  <div class="shead"><h2 id="gk-t">For grown-ups</h2><button class="link" id="gk-no">Cancel</button></div>
+  <p class="small" id="gk-why" style="margin:0"></p>
+  <label class="glab" id="gk-q" for="gk-ans"></label>
+  <form class="addrow" id="gk-f"><input id="gk-ans" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4"><button class="primary" type="submit">OK</button></form>
+  <p class="err" id="gk-err" role="alert" hidden></p>
 </div></dialog>
 
 <dialog id="insd" class="dlg bottom" aria-labelledby="in-t"><div class="sheet">
@@ -463,13 +475,14 @@ button.awi svg{width:46px;height:46px}
     <div class="ptab off" id="pt-m"><div class="heatrow"><svg id="heat" viewBox="0 0 200 200" role="img" aria-label="How well each part of the hour is known"></svg>
       <div><p class="small" style="margin:0 0 6px">Each part of the hour, timed quietly</p><div class="key"><span><i class="k" style="background:#39d07a"></i>Quick and right</span><span><i class="k" style="background:#ffc233"></i>Getting there</span><span><i class="k" style="background:#ff5c50"></i>Needs practice</span><span><i class="k" style="background:#4a4570"></i>Not tried yet</span></div></div></div></div>
   </div>
-  <div class="srow"><button id="p-switch">Switch player</button><button class="link" id="reset">Start this player again</button></div>
+  <div class="srow"><button id="p-switch">Switch player</button><button class="link" id="p-bk">Back up</button><button class="link" id="reset">Start again</button></div>
 </div></dialog>
 
 <dialog id="bkd" class="dlg bottom" aria-labelledby="bk-t"><div class="sheet">
-  <div class="shead"><h2 id="bk-t">Backup code</h2><button class="primary" id="bk-done">Done</button></div>
-  <div class="row" id="bk-give"><p class="small" style="margin:0">Copy a code with every player on this device. Keep it in a note or a message to yourself, then paste it on another device to bring them across.</p>
-    <div class="vrow"><button class="primary" id="bk-copy">Copy backup code</button><span class="small" id="bk-last"></span></div>
+  <div class="shead"><h2 id="bk-t">Keep progress safe</h2><button class="primary" id="bk-done">Done</button></div>
+  <div class="row" id="bk-give"><p class="small" style="margin:0">Progress is saved only on this device. Save a backup code somewhere safe, like Notes or a message to yourself. Paste it back here, or on another device, to bring every player back.</p>
+    <div class="vrow"><button class="primary" id="bk-share" hidden>Save backup</button><button class="primary" id="bk-copy">Copy backup code</button></div>
+    <p class="small" id="bk-last" style="margin:0"></p>
     <textarea id="bk-out" rows="3" readonly hidden aria-label="Backup code"></textarea></div>
   <div class="row"><label class="lab" for="bk-in">Restore from a code</label><textarea id="bk-in" rows="3" placeholder="Paste a backup code here" autocomplete="off" spellcheck="false"></textarea>
     <button id="bk-restore" style="justify-self:start">Restore players</button></div>
@@ -1091,7 +1104,7 @@ let editing=false;
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,16);
 const taken=(name,id)=>DB.players.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase());
 const werr=t=>{$('#who-err').textContent=t||'';$('#who-err').hidden=!t};
-function renderWho(){const has=DB.players.length>0;
+function renderWho(){const has=DB.players.length>0;bkMark();try{$('#who-warn').hidden=!(isIOS&&canInst())}catch(e){}
   $('#who-t').textContent=editing?'Edit players':has?"Who's playing?":"What's your name?";
   $('#who-edit').hidden=!has;$('#who-edit').textContent=editing?'Done editing':'Edit players';
   $('#players').classList.toggle('editing',editing);
@@ -1109,7 +1122,7 @@ function rename(id){const inp=$(`#players input[data-n="${CSS.escape(id)}"]`),pl
   pl.name=name;werr('');save();renderWho();header()}
 $('#players').addEventListener('click',e=>{const sv=e.target.closest('[data-save]');if(sv)return rename(sv.dataset.save);
   const rm=e.target.closest('[data-rm]');
-  if(rm){if(rm.dataset.armed){SY.dirty.add(rm.dataset.rm);DB.players=DB.players.filter(x=>x.id!==rm.dataset.rm);if(DB.cur===rm.dataset.rm){DB.cur=DB.players[0]?.id??null;P=me()?.p??null}save();flush();if(!DB.players.length)editing=false;werr('');renderWho();header()}else{rm.dataset.armed='1';rm.textContent='Sure?'}return}
+  if(rm){const id=rm.dataset.rm,x=DB.players.find(y=>y.id===id);if(!x)return;grownUp(`Removing ${x.name} deletes their stars, levels and outfits on this device.`,()=>{SY.dirty.add(id);DB.players=DB.players.filter(y=>y.id!==id);if(DB.cur===id){DB.cur=DB.players[0]?.id??null;P=me()?.p??null}save();flush();if(!DB.players.length)editing=false;werr('');renderWho();header()});return}
   const b=e.target.closest('.pl');if(b&&!editing)choose(b.dataset.id)});
 $('#players').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-n]')){e.preventDefault();rename(e.target.dataset.n)}});
 $('#who-edit').addEventListener('click',()=>{editing=!editing;werr('');renderWho()});
@@ -1139,17 +1152,33 @@ function importPlayers(list){const done=[];let full=0;
       const days=mergeDays(l.p.days,n.p.days);if(better){l.p=n.p;l.av=n.av}l.p.days=days;l.upd=Date.now();SY.dirty.add(l.id);done.push(l)}
     else if(DB.players.length<8){n.upd=Date.now();DB.players.push(n);SY.dirty.add(n.id);done.push(n)}else full++}
   if(!me()&&DB.players.length)DB.cur=DB.players[0].id;P=me()?.p??null;save();flush();return{done,full}}
+/* grown-up check before anything that wipes progress */
+let gkFn=null,gkA=0;
+const gkNew=()=>{const a=12+rnd(17),b=12+rnd(8);gkA=a*b;$('#gk-q').textContent=`What is ${a} × ${b}?`;$('#gk-ans').value=''};
+function grownUp(why,fn){gkFn=fn;$('#gk-why').textContent=why;$('#gk-err').hidden=true;gkNew();openD($('#gkd'));setTimeout(()=>{try{$('#gk-ans').focus()}catch(e){}},60)}
+$('#gk-f').addEventListener('submit',e=>{e.preventDefault();
+  if(+$('#gk-ans').value.trim()===gkA){const f=gkFn;gkFn=null;closeD($('#gkd'));if(f)f();return}
+  $('#gk-err').textContent='Not quite. Try this one.';$('#gk-err').hidden=false;gkNew()});
+$('#gk-no').addEventListener('click',()=>{gkFn=null;closeD($('#gkd'))});
+$('#gkd').addEventListener('click',e=>{if(e.target===$('#gkd')){gkFn=null;closeD($('#gkd'))}});
+/* backups */
+const bkDue=()=>DB.players.some(x=>(x.p.stars||0)>=30)&&(!DB.bkAt||Date.now()-DB.bkAt>30*864e5);
+const bkMark=()=>{$('#who-bk').classList.toggle('due',bkDue());$('#p-bk').classList.toggle('due',bkDue())};
 const ago=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'};
 let bkCode='';
 const bkMsg=(t,bad)=>{const m=$('#bk-msg');m.textContent=t||'';m.classList.toggle('err',!!bad);m.hidden=!t};
 async function openBk(){bkMsg('');$('#bk-in').value='';$('#bk-out').hidden=true;const has=DB.players.length>0;
-  $('#bk-give').hidden=!has;$('#bk-last').textContent=DB.bkAt?'Last copied '+ago(DB.bkAt)+'.':'Not copied yet.';
+  $('#bk-give').hidden=!has;$('#bk-last').textContent=DB.bkAt?'Last saved '+ago(DB.bkAt)+'.':'Not saved yet.';
+  const sh=!!navigator.share;$('#bk-share').hidden=!sh;$('#bk-copy').classList.toggle('primary',!sh);$('#bk-copy').textContent=sh?'Copy code':'Copy backup code';
   bkCode='';openD($('#bkd'));if(has)try{bkCode=await makeCode()}catch(e){}}
 $('#bk-copy').addEventListener('click',()=>{if(!bkCode)return bkMsg('Getting the code ready. Try again in a moment.');
-  const ok=()=>{DB.bkAt=Date.now();save();$('#bk-last').textContent='Last copied today.';bkMsg('Copied. Paste it into a note or a message to yourself, then paste it on the other device.')};
+  const ok=()=>{DB.bkAt=Date.now();save();bkMark();$('#bk-last').textContent='Last saved today.';bkMsg('Copied. Paste it into a note or a message to yourself, then paste it on the other device.')};
   const manual=()=>{const o=$('#bk-out');o.value=bkCode;o.hidden=false;try{o.focus();o.select()}catch(e){}bkMsg('Copy the code from the box: select it all, then copy.')};
   try{navigator.clipboard.writeText(bkCode).then(ok,manual)}catch(e){manual()}});
-$('#bk-restore').addEventListener('click',async()=>{const v=$('#bk-in').value.trim();if(!v)return bkMsg('Paste a backup code into the box first.',1);
+$('#bk-share').addEventListener('click',async()=>{if(!bkCode)return bkMsg('Getting the code ready. Try again in a moment.');
+  try{await navigator.share({title:'Clock School backup',text:bkCode});DB.bkAt=Date.now();save();bkMark();$('#bk-last').textContent='Last saved today.';bkMsg('Saved. To bring players back, paste the code under Restore.')}
+  catch(e){if(!(e&&e.name==='AbortError'))bkMsg("Sharing didn't work here. Use Copy backup code instead.",1)}});
+$('#bk-restore').addEventListener('click',async()=>{let v=$('#bk-in').value.trim();const mm=/CLOCK[01]\.[A-Za-z0-9_-]+/.exec(v);if(mm)v=mm[0];if(!v)return bkMsg('Paste a backup code into the box first.',1);
   try{const d=await readCode(v),{done,full}=importPlayers(d.players);
     if(!done.length)return bkMsg(full?'There is no room for more players on this device.':'There were no players in that code.',1);
     $('#bk-in').value='';bkMsg('Brought across: '+done.map(x=>x.name+(x.p.placed?' (level '+x.p.level+')':'')).join(', ')+(full?'. Some players did not fit.':'.'));
@@ -1158,6 +1187,7 @@ $('#bk-restore').addEventListener('click',async()=>{const v=$('#bk-in').value.tr
 $('#bk-done').addEventListener('click',()=>closeD($('#bkd')));
 $('#bkd').addEventListener('click',e=>{if(e.target===$('#bkd'))closeD($('#bkd'))});
 $('#who-bk').addEventListener('click',openBk);
+$('#p-bk').addEventListener('click',()=>{closeD($('#psheet'));openBk()});
 
 /* avatars and My look */
 let avTab='animal',avTry=null;
@@ -1287,7 +1317,7 @@ $('#tchart').addEventListener('click',e=>{const b=e.target.closest('.tcol');if(!
 
 /* progress sheet */
 let ptab='j',bsel=null;
-function pRender(){const pl=me();if(!pl)return;
+function pRender(){bkMark();const pl=me();if(!pl)return;
   $('#p-av').innerHTML=avSVG(pl.av,P.wear);$('#p-t').textContent=pl.name;
   $$('#p-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===ptab)));
   ['j','b','m','t'].forEach(t=>{const el=$('#pt-'+t);el.classList.toggle('off',t!==ptab);el.inert=t!==ptab});
@@ -1310,9 +1340,7 @@ $('#prog').addEventListener('click',()=>{if(!me())return openWho();bsel=null;tse
 $('#p-done').addEventListener('click',()=>closeD($('#psheet')));
 $('#p-switch').addEventListener('click',()=>{closeD($('#psheet'));openWho()});
 let armed=0;
-$('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Start this player again'},3000);b.textContent='Tap again to wipe progress';return}
-  clearTimeout(armed);armed=0;b.textContent='Start this player again';const pl=me();if(!pl)return;pl.p=newP();P=pl.p;if(!FREE.includes(pl.av))pl.av=FREE[0];pRender();header();if(DB.mode==='journey'){closeD($('#psheet'));nextQ()}else render()});
-
+$('#reset').addEventListener('click',()=>{const pl0=me();if(!pl0)return;grownUp(`Starting again wipes ${pl0.name}'s stars, levels and outfits on this device. It can't be undone without a backup.`,()=>{const pl=me();if(!pl)return;pl.p=newP();P=pl.p;if(!FREE.includes(pl.av))pl.av=FREE[0];pRender();header();if(DB.mode==='journey'){closeD($('#psheet'));nextQ()}else render()})});
 /* modes */
 function setMode(m){DB.mode=m;clearTimeout(lsTimer);L=null;Q=null;types=[];
   if(m==='journey'){if(!P)return openWho();nextQ()}else{view=m;clk=E().t;showTime(clk,500);render()}}
@@ -1400,6 +1428,7 @@ $('#insd').addEventListener('close',()=>{DB.inst=1;save();if(!me())openWho()});
 $('#insd').addEventListener('click',e=>{if(e.target===$('#insd'))closeD($('#insd'))});
 $('#who-in').addEventListener('click',()=>{closeD($('#who'));openIn()});
 /* start */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
 const boot=d=>{let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   load(saved);if(d&&d.players)load(d);if(!saved&&!(d&&d.players))migrate();
   P=me()?.p??null;applyCs();

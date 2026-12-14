@@ -87,6 +87,12 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   Screen app (display-mode standalone) or the Claude version (no manifest, inside a frame). "Add Clock School to your
   Home Screen" in Who's playing opens it again. On iOS the Home Screen app keeps its own players, separate from Safari.
 - Backup codes: `CLOCK1.` + base64url(deflate(JSON of players)) (or `CLOCK0.` uncompressed). Restore merges, never loses progress.
+  Backup sheet ("Keep progress safe"): Save backup uses the share sheet when there is one, Copy code otherwise; restore
+  pulls the code out of pasted text. An orange dot on "Back up" (progress panel) and "Back up or move players" (Who's
+  playing) shows when any player has 30+ stars and there's been no backup for 30 days (`DB.bkAt`).
+- Keeping progress safe: "Start again" and removing a player go through `grownUp(why, fn)` (`#gkd`, the same
+  two-digit sum as My day). Boot asks for persistent storage. On iPhone and iPad in a Safari tab, Who's playing warns
+  that Safari can clear progress after a week away (its 7-day storage rule doesn't apply to Home Screen apps).
 
 ## Testing
 Serve the folder (`python3 -m http.server`) and drive it with Playwright/Chromium. Check: no console errors, the

@@ -31,6 +31,11 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   0 to 5). From 2, questions are often asked from memory (`Q.mem`): set "When do you go to bed?" with a Hint pill
   that shows the time, or read "What happens at this time?" with event names as the options. Changing a time in
   Settings resets that event's count.
+- Conversions (levels 20 to 23, and review questions from them): 4 in 10 questions at level 20, 3 in 10 at 21 to 23,
+  check digital and words without the clock (`Q.conv`). "d2w": the face becomes a digital display (`#cv`), options in
+  words ("Five to eight"). "w2d": the face shows a word card ("Five to eight in the evening"), options digital
+  (7:55, 7:55 pm or 19:55 by level). Hints explain the step (take away 12, "55 past 7 is 5 to 8"); a right answer
+  brings the clock back showing that time. Players already at 20 to 23 see the updated Digital lesson once (`p.dw`).
 - `LS`: short lessons; the big clock demonstrates while the card explains. `climb` is the Challenge Climb intro.
   `day` builds its steps from the player's times (a getter); steps can carry `labs` (one caption per time).
 - Rewards: `AV` (12 SVG animal avatars, unlocked by level) and `BD` (16 SVG badges with rules `r(p)`).

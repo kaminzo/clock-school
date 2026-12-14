@@ -89,6 +89,8 @@ button.primary:hover{background:color-mix(in srgb,var(--blue) 85%,#000)}
 .hintb{flex:none;margin-left:12px;min-height:38px;padding:4px 16px;font:600 17px Fredoka,sans-serif;border-radius:999px;box-shadow:0 3px 0 var(--drop)}
 .dig{font:600 20px Fredoka,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums;margin:2px 0 0;min-height:1.2em}
 .gone{visibility:hidden}
+#cv{display:none}
+#clock.conv #cv{display:inline}
 .dn{display:inline-flex;vertical-align:-6px;margin-right:6px;flex:none}
 .dn svg{width:26px;height:26px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
@@ -318,6 +320,7 @@ button.awi svg{width:46px;height:46px}
       <circle cx="200" cy="200" r="12" fill="#1d1a33"/><circle cx="200" cy="200" r="4.5" fill="#ffd23f"/>
       <line data-rot="m" data-hand="m" x1="200" y1="160" x2="200" y2="48" stroke="transparent" stroke-width="44" pointer-events="stroke"/>
       <line data-rot="h" data-hand="h" x1="200" y1="206" x2="200" y2="108" stroke="transparent" stroke-width="44" pointer-events="stroke"/>
+      <g id="cv"><circle cx="200" cy="200" r="175" fill="url(#faceG)"/><g id="cv-in"></g></g>
     </svg>
   </div>
   <section class="card">
@@ -560,7 +563,8 @@ const LS={
   digital:{n:'Digital clocks',steps:[
     {t:'A digital clock shows the hour first, then the minutes.',times:[455],show:'d'},
     {t:'7:35 means 35 minutes past 7, which is the same as twenty-five to eight.',times:[455],show:'dw'},
-    {t:'Minutes under 10 start with a zero: 4:05 is five past four.',times:[245],show:'dw'}]},
+    {t:'Minutes under 10 start with a zero: 4:05 is five past four.',times:[245],show:'dw'},
+    {t:'After 30 minutes, the words use the next hour. 7:45 is quarter to eight, and 7:55 is five to eight.',times:[465,475],show:'dw'}]},
   ampm:{n:'am and pm',steps:[
     {t:'A day has two halves. am is from midnight to midday. pm is from midday to midnight.',times:[540,900],show:'ap'},
     {t:'So 8:00 am is breakfast time, and 8:00 pm is nearly bedtime.',times:[480,1200],show:'ap'},
@@ -569,7 +573,8 @@ const LS={
     {t:'A day has 24 hours, so the hour hand goes round twice every day.',times:[0,180,360,540,720,900,1080,1260],show:'24'},
     {t:'In the morning, 24-hour times look the same: 9:15 am is 09:15.',times:[555],show:'24w'},
     {t:"After midday, add 12 to the hour. 1 pm is 13:00 and 4 pm is 16:00.",times:[780,840,900,960],show:'24w'},
-    {t:'Midnight is 00:00, when a new day begins.',times:[1380,0],show:'24'}]},
+    {t:'Midnight is 00:00, when a new day begins.',times:[1380,0],show:'24'},
+    {t:'To say a 24-hour time in words, take away 12 first. 19:55 is 7:55 pm: five to eight in the evening.',times:[1195],show:'24w'}]},
   day:{n:'My day',get steps(){const d=dayOn(P),f=k=>d.find(e=>e.k===k),pk=(...ks)=>{const a=ks.map(f).filter(Boolean);return a.length?a:d.length?[d[0]]:[{n:'Bedtime',t:1170}]};
     const all=d.length?d:pk('bed'),a=pk('wake','bed'),b=pk('school','home');
     return [{t:'Clocks help us plan the day. These are the times for your school days.',times:all.map(e=>e.t),labs:all.map(e=>e.n+': '+dap(e.t))},
@@ -669,7 +674,7 @@ function badgeSVG(b,on){const c=on?b.c:'#d9d2c0',dk=on?shade(b.c,.72):'#c4bca8',
   return `<svg viewBox="0 0 64 72" aria-hidden="true">${s}</svg>`}
 
 /* data: players, each with their own journey */
-const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{},own:[],wear:{},spent:0,shopAt:-1});
+const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{},own:[],wear:{},spent:0,shopAt:-1,dw:true});
 const DB={ver:2,mode:'journey',cur:null,players:[],snd:true,voice:'',slow:false,cs:'auto',E:{t:195,nums:'full',ring:true,half:false,words:true,dfmt:'12',snap:false}};
 const KEY='clock-school-v3';
 let P=null;
@@ -693,6 +698,7 @@ function cleanP(p){const q=newP();if(!p||typeof p!=='object')return q;for(const 
   q.spent=n0(p.spent,0,1e7,0);q.shopAt=n0(p.shopAt,-1,1e7,-1);q.own=Array.isArray(p.own)?[...new Set(p.own.filter(id=>typeof id==='string'&&ITM[id]&&!ITM[id].earn))]:[];
   q.wear={};if(p.wear&&typeof p.wear==='object')for(const s of SLOTS){const id=p.wear[s];if(typeof id==='string'&&ITM[id]&&ITM[id].s===s&&owns(q,id))q.wear[s]=id}
   if(q.placed&&q.lsDue==='climb')q.lsDue=null;
+  if(!p.dw&&q.placed&&q.level>=20&&q.level<=23&&!q.lsDue&&!q.pending)q.lsDue='digital';q.dw=true;
   if(q.done&&q.placed&&q.level<TOP){q.done=false;q.level=TOP;q.hist[TOP]=[];q.calib=null;q.pending={type:'up',level:TOP,aw:q.pending?q.pending.aw:[]};q.lsDue=LV[TOP].ls}
   return q}
 function load(d){if(!d||typeof d!=='object')return;
@@ -848,7 +854,7 @@ function render(){
   ['explore','read','set','learn','lesson'].forEach(m=>{const v=$('#v-'+m),off=m!==view;v.classList.toggle('off',off);v.inert=off});
   document.body.dataset.sz=!P||!P.placed?'c':P.level<=1?'a':P.level<=12?'b':'c';
   applyFace(faceNow());$('#legend').hidden=!(view==='explore'&&E().half);
-  svg.classList.toggle('live',!!live());svg.setAttribute('aria-disabled',String(!live()));
+  svg.classList.toggle('live',!!live());svg.classList.toggle('conv',cvNow());svg.setAttribute('aria-disabled',String(!live()));
   const st=view==='set'&&Q?stepOf(Q.lvl):5;
   $$('.step').forEach(b=>{const d=+b.dataset.d;b.textContent=(d<0?'−':'+')+st+' min';b.setAttribute('aria-label',(d<0?'Back ':'Forward ')+st+(st>1?' minutes':' minute'))});
   header();readout();save()}
@@ -858,7 +864,7 @@ const hist=()=>P.hist[P.level]||(P.hist[P.level]=[]);
 const prog=()=>P.done?8:Math.min(8,hist().filter(x=>x.c).length);
 const pre=()=>Q.kind==='place'?`Step ${P.climb.ci+1} of ${CPS.length}: `:Q.kind==='review'?'Bonus: ':'';
 const tText=t=>Q.fmt==='h24'?dig24(t):Q.fmt==='ap'?dap(t):Q.fmt==='d'?dig(t):cap(words(t));
-const readPrompt=()=>pre()+(Q.mem==='read'?'What happens at this time?':Q.ev?Q.ev.r+' What time is it?':Q.fmt==='h24'?per(Q.t)[1]+". What's the 24-hour time?":Q.fmt==='ap'?per(Q.t)[1]+'. What time is it?':'What time does the clock show?');
+const readPrompt=()=>pre()+(Q.conv==='d2w'?'How do you say this time?':Q.conv==='w2d'?(Q.fmt==='h24'?'What is this on the 24-hour clock?':'Which digital time is this?'):Q.mem==='read'?'What happens at this time?':Q.ev?Q.ev.r+' What time is it?':Q.fmt==='h24'?per(Q.t)[1]+". What's the 24-hour time?":Q.fmt==='ap'?per(Q.t)[1]+'. What time is it?':'What time does the clock show?');
 function newQ(){if(!P.placed)P.level=CPS[P.climb.ci];let kind=P.placed?'main':'place',lvl=P.level,m;
   if(P.placed&&P.level>1&&Math.random()<.25){kind='review';const pairs=[];for(let l=1;l<P.level;l++)LV[l].ms.forEach(x=>pairs.push([l,x]));const p=wpick(pairs,x=>weak(x[1]));lvl=p[0];m=p[1]}
   const fmt=fmtOf(lvl),day=fmt==='h24'||fmt==='ap';let t,g=0;
@@ -869,6 +875,33 @@ function newQ(){if(!P.placed)P.level=CPS[P.climb.ci];let kind=P.placed?'main':'p
       Q={t,lvl,kind,fmt,ev,mem,first:true,done:false,start:performance.now()};return}}
   lastEv='';lastT=t;Q={t,lvl,kind,fmt,first:true,done:false,start:performance.now()}}
 let lastEv='';
+/* conversions: digital times and words, without the clock (levels 20 to 23) */
+const CVLV=new Set([20,21,22,23]);
+const cvNow=()=>!!(Q&&Q.conv&&view==='read'&&!Q.reveal);
+const cvWrap=(s,n=13)=>{const out=[];let cur='';for(const x of s.split(' ')){if(cur&&(cur+' '+x).length>n){out.push(cur);cur=x}else cur=cur?cur+' '+x:x}if(cur)out.push(cur);return out};
+const cvWords=()=>cap(words(mod(Q.t,720)))+(Q.fmt==='d'?'':' '+per(Q.t)[2]);
+function cvDraw(){svg.classList.toggle('conv',cvNow());if(!cvNow())return;const t=Q.t,f=Q.fmt;let s;
+  if(Q.conv==='d2w'){const main=f==='h24'?dig24(t):dig(t),suf=f==='ap'?(mod(t,1440)<720?'am':'pm'):'';
+    s=`<rect x="50" y="126" width="300" height="148" rx="28" fill="#1d1a33"/><rect x="66" y="142" width="268" height="116" rx="16" fill="#123526"/><text x="200" y="230" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${suf?74:86}" fill="#7dffb0" letter-spacing="2">${main}${suf?`<tspan font-size="40" dx="10">${suf}</tspan>`:''}</text>`}
+  else{const L=cvWrap(cvWords()),fs=L.length>3?34:40,lh=fs+7,top=200-L.length*lh/2,w=Math.min(316,Math.max(...L.map(l=>l.length))*fs*.56+48);
+    s=`<rect x="${fx1(200-w/2)}" y="${fx1(top-20)}" width="${fx1(w)}" height="${L.length*lh+34}" rx="24" fill="#fff1b8" stroke="#1d1a33" stroke-width="4"/>`+L.map((l,i)=>`<text x="200" y="${fx1(top+i*lh+fs*.82)}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${fs}" fill="#1d1a33">${esc(l)}</text>`).join('')}
+  $('#cv-in').innerHTML=s}
+function cvOptions(){const t=Q.t,f=Q.fmt,t12=mod(t,720),m=t12%60,h=Math.floor(t12/60),H=Math.floor(mod(t,1440)/60),seen=new Set(),out=[];
+  const add=(x,lab)=>{if(seen.has(lab))return;seen.add(lab);out.push({k:'c:'+x,t:x,label:lab})};
+  if(Q.conv==='d2w'){const W=x=>cap(words(mod(x,720)));add(t12,W(t12));
+    const c=[t12+60,t12-60];if(m&&m!==30)c.push(h*60+60-m);if(m>30)c.push((h+1)*60+60-m);if(m===0||m===30)c.push(t12+30,t12-30);if(f==='h24'&&H>=13)c.push((H-10)*60+m);
+    for(const x of shuffle(c))if(out.length<4)add(mod(x,720),W(x));
+    let g=0;while(out.length<4&&g++<200){const x=mod(t12+(rnd(5)-2)*60+(rnd(3)-1)*5,720);add(x,W(x))}
+    return shuffle(out)}
+  const day=f!=='d',T=day?mod(t,1440):t12,F=f==='h24'?dig24:f==='ap'?dap:dig,M=day?1440:720;add(T,F(T));
+  const c=[T+60,T-60];if(m&&m!==30)c.push(T-m+60-m);if(m>30)c.push(T-m+60+60-m);if(m===0||m===30)c.push(T+30);
+  if(day)c.unshift(T+720);if(f==='h24'&&T>=780)c.push(T-120);
+  for(const x of f==='ap'?[c[0],...shuffle(c.slice(1))]:shuffle(c))if(out.length<4)add(mod(x,M),F(mod(x,M)));
+  let g=0;while(out.length<4&&g++<200){const x=mod(T+(rnd(5)-2)*60+(rnd(3)-1)*5,M);add(x,F(x))}
+  return shuffle(out)}
+function cvTip(){const t=Q.t,t12=mod(t,720),m=t12%60,h=Math.floor(t12/60)||12,n=h%12+1,H=Math.floor(mod(t,1440)/60),w=words(t12);
+  if(Q.conv==='d2w')return (Q.fmt==='h24'&&H>12?`${H} take away 12 is ${H-12}. `:Q.fmt==='h24'&&H===0?'00 is 12 at night. ':'')+`${dig(t12)} is ${w}.`+(m>30?` ${m} minutes past ${h} is ${60-m} to ${n}.`:'');
+  return `${cap(w)} is ${dig(t12)}.`+(m>30?` ${60-m} to ${n} is ${m} minutes past ${h}.`:'')+(Q.fmt==='h24'&&H>=13?` After midday, add 12: ${H-12} becomes ${H}.`:Q.fmt==='h24'&&H===0?' At midnight, 12 becomes 00.':Q.fmt==='h24'&&H<12?` In the morning, the hour stays the same${H<10?', with a 0 in front':''}: ${dig24(t)}.`:Q.fmt==='ap'?` ${cap(per(t)[2])} means ${H>=12?'pm':'am'}.`:'')}
 function options(){const t=Q.t,m=t%60;
   if(Q.mem==='read')return shuffle([Q.ev,...shuffle(dayOn(P).filter(e=>e.k!==Q.ev.k)).slice(0,3)].map(e=>({k:'ev:'+e.k,t:e.t,label:e.n,ev:e})));
   if(Q.fmt==='h24'||Q.fmt==='ap'){const F=Q.fmt==='ap'?dap:dig24,c=[t+60,t-60];
@@ -887,7 +920,7 @@ function options(){const t=Q.t,m=t%60;
   const out=shuffle([...new Set(c.map(x=>mod(x,720)))].filter(x=>x!==t&&pl.includes(x%60))).slice(0,3);
   let g=0;while(out.length<3&&g++<300){const x=g<150?mod(t+(rnd(5)-2)*60+pick(pl)-m,720):rnd(12)*60+pick(pl);if(x!==t&&!out.includes(x))out.push(x)}
   return shuffle([t,...out]).map(x=>({k:String(x),t:x,label:Q.fmt==='d'?dig(x):cap(words(x)),sub:Q.fmt==='d'?'':dig(x)}));}
-const qkey=()=>Q.mem==='read'?'ev:'+Q.ev.k:Q.fmt==='h24'?dig24(Q.t):Q.fmt==='ap'?dap(Q.t):String(Q.t);
+const qkey=()=>Q.conv?'c:'+(Q.conv==='d2w'||Q.fmt==='d'?mod(Q.t,720):Q.t):Q.mem==='read'?'ev:'+Q.ev.k:Q.fmt==='h24'?dig24(Q.t):Q.fmt==='ap'?dap(Q.t):String(Q.t);
 const limit=()=>(view==='read'?10000:15000)*(Q.fmt==='h24'||Q.fmt==='ap'||LV[Q.lvl].ms.length>12?1.5:1);
 function enterLevel(l,type){P.level=l;P.hist[l]=[];P.pending={type,level:l,aw:[]};P.lsDue=LV[l].ls||null}
 function record(c){if(!Q.first)return;Q.first=false;
@@ -924,9 +957,13 @@ const popStar=()=>{const s=$('#scoreStar');s.classList.remove('pop');void s.getB
 function nextQ(){if(!P)return openWho();
   if(P.pending)return showLevel(true);
   if(P.lsDue)return startLesson(P.lsDue,'journey');
-  const type=types.length>=2&&types[0]===types[1]?(types[0]==='read'?'set':'read'):Math.random()<.5?'read':'set';types=[type,...types].slice(0,2);
+  let type=types.length>=2&&types[0]===types[1]?(types[0]==='read'?'set':'read'):Math.random()<.5?'read':'set';types=[type,...types].slice(0,2);
   view=type;newQ();
-  if(type==='read'){clk=Q.fmt==='h24'||Q.fmt==='ap'?Q.t:mod(Q.t,720);showTime(clk,650);Q.start=performance.now()+650;Q.opts=options();
+  if(P.placed&&Q.kind!=='place'&&!Q.ev&&CVLV.has(Q.lvl)&&Math.random()<(Q.lvl===20?.4:.3)){view=type='read';types[0]='read';Q.conv=Math.random()<.5?'d2w':'w2d'}
+  if(Q.conv){Q.opts=cvOptions();Q.start=performance.now();
+    $('#opts').innerHTML=Q.opts.map(o=>`<button class="opt" data-k="${o.k}"><span>${o.label}</span></button>`).join('');
+    say('read',readPrompt(),false);$('#v-read .next').hidden=true;setDn('dn-read',Q.conv==='d2w'&&Q.fmt!=='d'?Q.t:null);cvDraw()}
+  else if(type==='read'){clk=Q.fmt==='h24'||Q.fmt==='ap'?Q.t:mod(Q.t,720);showTime(clk,650);Q.start=performance.now()+650;Q.opts=options();
     $('#opts').innerHTML=Q.opts.map(o=>`<button class="opt" data-k="${o.k}"><span>${o.label}</span>${o.sub?`<small>${o.sub}</small>`:''}</button>`).join('');
     say('read',readPrompt(),false);$('#v-read .next').hidden=true;setDn('dn-read',Q.fmt==='h24'||Q.fmt==='ap'?Q.t:null)}
   else if(Q.mem==='set'){$('#target').innerHTML='Can you remember? <button class="hintb" id="hintb">Hint</button>';$('#tdig').textContent='';
@@ -1223,6 +1260,7 @@ $$('.sayit').forEach(b=>b.addEventListener('click',()=>{if(ttsState!=='idle'||de
   if(view==='lesson'&&L)return speak(LS[L.id].steps[L.i].t);
   if(view==='explore'||!Q)return speak("It's "+words(clk)+(halfDay()?' '+per(clk)[2]:'')+'.');
   const tt=Q.fmt==='h24'?dig24(Q.t)+' '+per(Q.t)[2]:Q.fmt==='ap'?dap(Q.t):Q.fmt==='d'?dig(Q.t):words(Q.t);
+  if(view==='read'&&Q.conv&&!Q.done)return speak((Q.conv==='d2w'?'How do you say '+(Q.fmt==='h24'?dig24(Q.t):Q.fmt==='ap'?dap(Q.t):dig(Q.t)):'Which time is '+cvWords())+'? '+Q.opts.map(o=>o.label).join(', ')+'?');
   speak(view==='read'?(Q.done?(Q.mem==='read'?Q.ev.a+' ':"It's ")+tt+'.':readPrompt()+(Q.mem==='read'?' '+Q.opts.map(o=>o.label).join(', ')+'?':'')):(Q.done?"That's "+tt+'.':Q.mem==='set'&&!Q.hint?Q.ev.q+' Show it on the clock.':Q.ev?Q.ev.s+', at '+tt+'.':'Can you show '+tt+'?'))}));
 const setClk=t=>{clk=mod(t,1440);if(view==='explore')E().t=clk};
 const nudge=(d,s)=>{if(!live())return;const st=s||step();setClk(d>0?Math.floor(clk/st)*st+st:Math.ceil(clk/st)*st-st);showTime(clk,220);render()};
@@ -1230,12 +1268,13 @@ $$('.step').forEach(b=>b.addEventListener('click',()=>nudge(+b.dataset.d,view===
 $('#now').addEventListener('click',()=>{const d=new Date();setClk(d.getHours()*60+d.getMinutes());showTime(clk,650);render()});
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!Q||Q.done||b.disabled)return;
   const o=Q.opts.find(x=>x.k===b.dataset.k);if(!o)return;
-  if(o.k===qkey()){b.classList.add('right');Q.done=true;$$('.opt').forEach(x=>x.disabled=true);win('read',climbMsg(record(true),Q.mem==='read'?'Yes! '+Q.ev.a+' '+dap(Q.t)+'.':'Yes! Well done.'));return}
+  if(o.k===qkey()){b.classList.add('right');Q.done=true;$$('.opt').forEach(x=>x.disabled=true);if(Q.conv){Q.reveal=true;svg.classList.remove('conv');clk=Q.fmt==='d'?mod(Q.t,720):Q.t;showTime(clk,700)}win('read',climbMsg(record(true),Q.mem==='read'?'Yes! '+Q.ev.a+' '+dap(Q.t)+'.':'Yes! Well done.'));return}
   b.classList.add('wrong');b.disabled=true;b.setAttribute('aria-label',b.textContent+', wrong');fx(b);oops();
   if(Q.kind==='place'){climbMiss('read',record(false));return}
   record(false);P.streak=0;
   const x=mod(o.t,720),t=mod(Q.t,720);
   if(o.ev){say('read',o.ev.a+' '+dap(o.t)+'. Look at the clock again.',true,true);render();return}
+  if(Q.conv){say('read',cvTip(),true,true);render();return}
   say('read',o.h12?'Use the 24-hour clock: add 12 after midday.':o.flip?'am is before midday. pm is after midday.':Q.fmt==='h24'&&x===t?'Check: is it before or after midday?':x%60===t%60?'Minutes are right. Check the short red hand.':Math.floor(x/60)===Math.floor(t/60)?'Look again at the long blue hand.':'Start with the long blue hand.',true,true);
   render()});
 $('#check').addEventListener('click',()=>{if(!Q||Q.done)return;const t=mod(Q.t,720),m=t%60,h=hr(t),n=h%12+1;

@@ -75,6 +75,10 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   built-in voices, never downloaded Enhanced or Premium ones (a WebKit limit, not ours).
 - Explore: "Snap to 5" is off by default (dragging moves by the minute); the -5/+5 buttons always move 5 minutes.
 - Day and night: a small sun, sunrise, sunset or moon picture (`DNI`, `setDn`) sits beside am/pm and 24-hour times.
+- 24-hour numbers (`#h24n`): purple bubbles 13 to 23 and 00 inside the red hour numbers. Shown in the 24-hour lesson,
+  in Explore with the "13 to 00" switch, and at level 22 while the child has fewer than 5 right in their last 10
+  (`Q.r24`, fixed per question). At levels 22 and 23 a wrong answer brings them back for that question (`Q.hint24`),
+  with hints like "Find 19 in the purple numbers" or "It's in the evening, so use the purple numbers".
 - Install guide (`#insd`): shown once (`DB.inst`) on the first visit in a phone or tablet browser tab, before
   "Who's playing", with steps for iPhone and iPad (Safari, Chrome, others; on iOS 26 Share is under the ••• menu) and
   Android (Chrome's own Install button when `beforeinstallprompt` fires, else menu steps). Never shown in the Home

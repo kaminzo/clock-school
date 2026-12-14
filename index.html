@@ -70,6 +70,8 @@ button.primary:hover{background:color-mix(in srgb,var(--blue) 85%,#000)}
 #clock.live{cursor:grab}
 #clock.live:active{cursor:grabbing}
 #hnums text,#rnums text,#ghost text,#ghostIn text{font-family:Fredoka,sans-serif;font-weight:600;font-size:36px;fill:#c8261d;text-anchor:middle;dominant-baseline:central}
+#h24n text{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;fill:#6a3fd0;text-anchor:middle;dominant-baseline:central}
+#h24n circle{fill:#efe7ff;stroke:#b9a3f0;stroke-width:1.5}
 #rnums text{font-size:25px;font-family:Georgia,"Times New Roman",serif;font-weight:700}
 #ghost text{fill:#cfc8b6;font-weight:500}
 #ghostIn text{fill:#8f89a3;font-size:16px;font-weight:600}
@@ -326,6 +328,7 @@ button.awi svg{width:46px;height:46px}
       <g id="ghostIn"></g>
       <g id="hnums"></g>
       <g id="rnums"></g>
+      <g id="h24n"></g>
       <g transform="translate(3 5)" fill="#1d1a33" opacity=".2">
         <polygon data-rot="h" points="193,222 193,132 200,116 207,132 207,222"/>
         <polygon data-rot="m" points="196.5,226 196.5,72 200,56 203.5,72 203.5,226"/>
@@ -403,7 +406,7 @@ button.awi svg{width:46px;height:46px}
   <div class="ocl" id="ot-c">
       <div class="row"><span class="lab" id="o-nl">Hour numbers</span><div class="seg" id="o-nums" role="group" aria-labelledby="o-nl"><button data-v="full">1 to 12</button><button data-v="four">Just 4</button><button data-v="none">None</button><button data-v="roman">Roman</button></div></div>
       <div class="row"><span class="lab" id="o-dl">Digital time</span><div class="seg" id="o-dfmt" role="group" aria-labelledby="o-dl"><button data-v="off">Off</button><button data-v="12">12-hour</button><button data-v="ap">am / pm</button><button data-v="24">24-hour</button></div></div>
-      <div class="row"><span class="lab" id="o-sl">Show</span><div class="chips" id="o-tog" role="group" aria-labelledby="o-sl"><button data-k="ring">Minute numbers</button><button data-k="half">Past and to</button><button data-k="words">Words</button><button data-k="snap">Snap to 5</button></div></div>
+      <div class="row"><span class="lab" id="o-sl">Show</span><div class="chips" id="o-tog" role="group" aria-labelledby="o-sl"><button data-k="ring">Minute numbers</button><button data-k="half">Past and to</button><button data-k="words">Words</button><button data-k="snap">Snap to 5</button><button data-k="r24">13 to 00</button></div></div>
   </div>
 </div></dialog>
 
@@ -607,6 +610,7 @@ const LS={
     {t:'A day has 24 hours, so the hour hand goes round twice every day.',times:[0,180,360,540,720,900,1080,1260],show:'24'},
     {t:'In the morning, 24-hour times look the same: 9:15 am is 09:15.',times:[555],show:'24w'},
     {t:"After midday, add 12 to the hour. 1 pm is 13:00 and 4 pm is 16:00.",times:[780,840,900,960],show:'24w'},
+    {t:'The purple numbers inside show the 24-hour times. 13 is next to 1, and 19 is next to 7.',times:[780,1140],show:'24w'},
     {t:'Midnight is 00:00, when a new day begins.',times:[1380,0],show:'24'},
     {t:'To say a 24-hour time in words, take away 12 first. 19:55 is 7:55 pm: five to eight in the evening.',times:[1195],show:'24w'}]},
   day:{n:'My day',get steps(){const d=dayOn(P),f=k=>d.find(e=>e.k===k),pk=(...ks)=>{const a=ks.map(f).filter(Boolean);return a.length?a:d.length?[d[0]]:[{n:'Bedtime',t:1170}]};
@@ -709,7 +713,7 @@ function badgeSVG(b,on){const c=on?b.c:'#d9d2c0',dk=on?shade(b.c,.72):'#c4bca8',
 
 /* data: players, each with their own journey */
 const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{},own:[],wear:{},spent:0,shopAt:-1,dw:true,myDay:false,master:false});
-const DB={ver:2,mode:'journey',cur:null,players:[],snd:true,voice:'',slow:false,cs:'auto',E:{t:195,nums:'full',ring:true,half:false,words:true,dfmt:'12',snap:false}};
+const DB={ver:2,mode:'journey',cur:null,players:[],snd:true,voice:'',slow:false,cs:'auto',E:{t:195,nums:'full',ring:true,half:false,words:true,dfmt:'12',snap:false,r24:false}};
 const KEY='clock-school-v3';
 let P=null;
 const me=()=>DB.players.find(x=>x.id===DB.cur)||null;
@@ -815,6 +819,7 @@ $('#ghost').innerHTML=labels(104,i=>i);
 $('#ghostIn').innerHTML=labels(72,i=>i);
 $('#rnums').innerHTML=labels(106,i=>RN[i]);
 $('#mlabels').innerHTML=labels(160,i=>(i%12)*5);
+$('#h24n').innerHTML=range(1,12).map(i=>{const[x,y]=pt(i*30,66);return `<circle cx="${f1(x)}" cy="${f1(y)}" r="14.5"/><text x="${f1(x)}" y="${f1(y)}">${i===12?'00':i+12}</text>`}).join('');
 const hn=$$('#hnums text'),gn=$$('#ghost text');
 function applyFace(f){const n=f.nums||'full';
   hn.forEach(el=>{const i=+el.dataset.i;el.style.display=n==='full'||(n==='four'&&i%3===0)?'':'none'});
@@ -822,10 +827,10 @@ function applyFace(f){const n=f.nums||'full';
   $('#ghostIn').style.display=f.ghost&&n==='roman'?'':'none';
   $('#rnums').style.display=n==='roman'?'':'none';
   $('#ring').style.display=f.ring?'':'none';
-  $('#halves').style.display=f.half?'':'none'}
-function faceNow(){if(view==='lesson'&&L)return Object.assign({nums:'full'},LS[L.id].steps[L.i].f||{});
-  if(view==='explore'||view==='learn'){const e=E();return{nums:e.nums,ring:e.ring,half:e.half}}
-  const lv=LV[P?P.level:1];return{nums:lv.nums||'full',ring:!!lv.ring,half:!!lv.half}}
+  $('#halves').style.display=f.half?'':'none';$('#h24n').style.display=f.r24?'':'none'}
+function faceNow(){if(view==='lesson'&&L)return Object.assign({nums:'full',r24:L.id==='h24'},LS[L.id].steps[L.i].f||{});
+  if(view==='explore'||view==='learn'){const e=E();return{nums:e.nums,ring:e.ring,half:e.half,r24:e.r24}}
+  const lv=LV[P?P.level:1];return{nums:lv.nums||'full',ring:!!lv.ring,half:!!lv.half,r24:!!(Q&&!Q.conv&&Q.fmt==='h24'&&(Q.r24||Q.hint24))}}
 const rotM=$$('[data-rot="m"]'),rotH=$$('[data-rot="h"]');
 let shown={m:0,h:0},anim=0;
 const setHands=(ma,ha)=>{shown={m:ma,h:ha};rotM.forEach(el=>el.setAttribute('transform',`rotate(${ma.toFixed(2)} 200 200)`));rotH.forEach(el=>el.setAttribute('transform',`rotate(${ha.toFixed(2)} 200 200)`))};
@@ -997,6 +1002,7 @@ function nextQ(){if(!P)return openWho();
   let type=types.length>=2&&types[0]===types[1]?(types[0]==='read'?'set':'read'):Math.random()<.5?'read':'set';types=[type,...types].slice(0,2);
   view=type;newQ();
   if(P.placed&&Q.kind!=='place'&&!Q.ev&&CVLV.has(Q.lvl)&&Math.random()<(Q.lvl===20?.4:.3)){view=type='read';types[0]='read';Q.conv=Math.random()<.5?'d2w':'w2d'}
+  Q.r24=!Q.conv&&Q.fmt==='h24'&&Q.lvl===22&&Q.kind==='main'&&P.level===22&&hist().filter(x=>x.c).length<5;
   if(Q.conv){Q.opts=cvOptions();Q.start=performance.now();
     $('#opts').innerHTML=Q.opts.map(o=>`<button class="opt" data-k="${o.k}"><span>${o.label}</span></button>`).join('');
     say('read',readPrompt(),false);$('#v-read .next').hidden=true;setDn('dn-read',Q.conv==='d2w'&&Q.fmt!=='d'?Q.t:null);cvDraw()}
@@ -1326,6 +1332,8 @@ $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||
   if(Q.kind==='place'){climbMiss('read',record(false));return}
   record(false);P.streak=0;
   const x=mod(o.t,720),t=mod(Q.t,720);
+  if(Q.fmt==='h24'&&!Q.conv){Q.hint24=true;const H=Math.floor(mod(Q.t,1440)/60);
+    if(o.h12||x===t){say('read',H>=13?`It's ${per(Q.t)[2]}, so use the purple numbers.`:H===0?"It's just after midnight, so use the purple 00.":`It's ${per(Q.t)[2]}, so use the red numbers.`,true,true);render();return}}
   if(o.ev){say('read',o.ev.a+' '+dap(o.t)+'. Look at the clock again.',true,true);render();return}
   if(Q.conv){say('read',cvTip(),true,true);render();return}
   say('read',o.h12?'Use the 24-hour clock: add 12 after midday.':o.flip?'am is before midday. pm is after midday.':Q.fmt==='h24'&&x===t?'Check: is it before or after midday?':x%60===t%60?'Minutes are right. Check the short red hand.':Math.floor(x/60)===Math.floor(t/60)?'Look again at the long blue hand.':'Start with the long blue hand.',true,true);
@@ -1339,7 +1347,8 @@ $('#check').addEventListener('click',()=>{if(!Q||Q.done)return;const t=mod(Q.t,7
   else if(cm!==m){if(m>30&&cm===60-m)tip=`That shows ${shown}. For "to", count back from the 12, on the left side.`;
     else if(m>0&&m<30&&cm===60-m)tip=`That shows ${shown}. For "past", count on from the 12, on the right side.`;
     else tip='Move the long blue hand '+mhint(m)+'.'}
-  else tip=(Q.fmt==='h24'&&Q.t>=780?'Take away 12! ':'Long hand is right! ')+'Short red hand goes '+loc(m,h,n)+'.';
+  else{const H=Math.floor(mod(Q.t,1440)/60);tip=Q.fmt==='h24'&&(H>=13||H===0)?`Long hand is right! Find ${H?H:'00'} in the purple numbers. The short red hand goes ${loc(m,h,n)}.`:(Q.fmt==='h24'&&Q.t>=780?'Take away 12! ':'Long hand is right! ')+'Short red hand goes '+loc(m,h,n)+'.'}
+  if(Q.fmt==='h24')Q.hint24=true;
   say('set',['Not quite. ','Not yet. ','Keep trying. '][Math.min(Q.tries,3)-1]+tip,true,true);
   if(Q.tries>=3)$('#showme').hidden=false;
   render()});

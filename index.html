@@ -236,6 +236,21 @@ textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
 .avo{flex-direction:column;gap:2px;padding:8px 4px 6px;min-height:0;border-radius:16px;font-size:15px}
 .avo svg{width:52px;height:52px}
+svg.avs{clip-path:circle(50%);-webkit-clip-path:circle(50%)}
+.seg.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#av-tabs button{font-size:15px;padding-left:2px;padding-right:2px}
+#avd .sheet{gap:10px}
+.avtop{display:flex;align-items:center;gap:14px;min-height:88px}
+.avbig svg{display:block;width:88px;height:88px}
+.avinfo{display:grid;gap:5px;justify-items:start;flex:1;min-width:0}
+.avinfo .small{margin:0}
+.avpurse{margin:0;display:flex;align-items:center;gap:6px;font:600 18px Fredoka,sans-serif}
+.avpurse svg{width:22px;height:22px;flex:none}
+#av-buy{min-height:40px;padding:6px 16px}
+.avo.try{border-color:#ffb300;box-shadow:0 4px 0 #ffb300}
+.avo small .mst{width:12px;height:12px;vertical-align:-1px;margin-right:2px}
+.avo.dear small{opacity:.6}
+@media(max-height:700px){.avgrid{gap:7px}.avo{padding:5px 3px 4px}.avo svg{width:44px;height:44px}.avo span{font-size:14px}.avbig svg{width:68px;height:68px}.avtop{min-height:70px}#avd .sheet{gap:8px;padding:14px 18px}#avd h2{font-size:24px}}
 .avo small{font:500 13px Andika,sans-serif;color:var(--soft)}
 .avo.cur{border-color:var(--blue);box-shadow:0 4px 0 var(--blue)}
 .avo:disabled{cursor:default;box-shadow:none;border-style:dashed}
@@ -386,7 +401,7 @@ button.awi svg{width:46px;height:46px}
 </div></dialog>
 
 <dialog id="psheet" class="dlg bottom" aria-labelledby="p-t"><div class="sheet">
-  <div class="shead"><div class="who"><button class="avbtn" id="p-av" aria-label="Change avatar"></button><div><h2 id="p-t">Progress</h2><span class="plinks"><button class="link" id="p-avl">Change avatar</button><button class="link" id="p-set">Settings</button></span></div></div><button class="primary" id="p-done">Done</button></div>
+  <div class="shead"><div class="who"><button class="avbtn" id="p-av" aria-label="My look"></button><div><h2 id="p-t">Progress</h2><span class="plinks"><button class="link" id="p-avl">My look</button><button class="link" id="p-set">Settings</button></span></div></div><button class="primary" id="p-done">Done</button></div>
   <div class="seg" id="p-tabs" role="group" aria-label="Show"><button data-t="j" aria-pressed="true">Journey</button><button data-t="b">Badges</button><button data-t="m">Clock map</button><button data-t="t">Time</button></div>
   <div class="ptabs">
     <div class="ptab" id="pt-j">
@@ -419,8 +434,11 @@ button.awi svg{width:46px;height:46px}
 </div></dialog>
 
 <dialog id="avd" class="dlg bottom" aria-labelledby="av-t"><div class="sheet">
-  <div class="shead"><h2 id="av-t">Choose an avatar</h2><button class="primary" id="av-done">Done</button></div>
-  <p class="small" style="margin:0">Climb the levels to unlock more.</p>
+  <div class="shead"><h2 id="av-t">My look</h2><button class="primary" id="av-done">Done</button></div>
+  <div class="avtop"><div class="avbig" id="av-big"></div><div class="avinfo">
+    <p class="avpurse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z" fill="#ffb300" stroke="#1d1a33" stroke-width="1.2" stroke-linejoin="round"/></svg><span><b id="av-purse">0</b> stars to spend</span></p>
+    <p class="small" id="av-msg" role="status"></p><button class="primary" id="av-buy" hidden></button></div></div>
+  <div class="seg s5" id="av-tabs" role="group" aria-label="Show"><button data-t="animal" aria-pressed="true">Animal</button><button data-t="hat">Hats</button><button data-t="face">Glasses</button><button data-t="neck">Neck</button><button data-t="sky">Sky</button></div>
   <div class="avgrid" id="avgrid"></div>
 </div></dialog>
 
@@ -575,7 +593,45 @@ const AV=[
   {id:'dragon',n:'Dragon',lv:20,bg:'#e8d9ff',d:'<path d="M20 22 L16 7 L26 18Z M44 22 L48 7 L38 18Z" fill="#f5d76e"/><path d="M26 18 L29 11 L32 17 L35 11 L38 18Z" fill="#2f8f63"/><circle cx="32" cy="34" r="18" fill="#3fb37f"/><ellipse cx="32" cy="42" rx="11" ry="7.5" fill="#7fd6a4"/><circle cx="28.5" cy="41" r="1.4" fill="#1d4d36"/><circle cx="35.5" cy="41" r="1.4" fill="#1d4d36"/><circle cx="25" cy="31" r="3.6" fill="#ffe14d"/><circle cx="39" cy="31" r="3.6" fill="#ffe14d"/><ellipse cx="25" cy="31" rx="1.2" ry="3" fill="#1d1a33"/><ellipse cx="39" cy="31" rx="1.2" ry="3" fill="#1d1a33"/><path d="M26 47q6 3 12 0" stroke="#1d4d36" fill="none" stroke-width="1.4"/>'},
   {id:'unicorn',n:'Unicorn',lv:99,bg:'#e0f4ff',d:'<path d="M44 18Q56 24 52 40Q50 50 44 52Q50 40 44 30Z" fill="#c77dff"/><path d="M40 16Q52 18 50 30Q46 24 40 22Z" fill="#ff8fc7"/><path d="M20 26 L19 13 L28 21Z M40 22 L43 12 L35 19Z" fill="#fff"/><circle cx="31" cy="37" r="17" fill="#fff"/><path d="M28 21 L32 3 L36 21Z" fill="#ffcc33"/><path d="M29.5 16l5-2M30.3 11.5l3.4-1.5" stroke="#e6a800" stroke-width="1.4"/><path d="M22 37q3 3 6 0M34 37q3 3 6 0" stroke="#1d1a33" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="22" cy="43" r="3" fill="#ffc2d4"/><circle cx="40" cy="43" r="3" fill="#ffc2d4"/><circle cx="29" cy="46" r="1" fill="#b9a6c9"/><circle cx="33" cy="46" r="1" fill="#b9a6c9"/>'}];
 const FREE=AV.filter(a=>!a.lv).map(a=>a.id);
-const avSVG=id=>{const a=AV.find(x=>x.id===id)||AV[0];return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a.bg}"/>${a.d}</svg>`};
+/* My look: things to wear, bought with stars. Anchors: hat base (hx,hy), eyes (ex,ey,er), chin (ny) */
+const ANC={cat:{hy:22,ex:[27,41],ey:37,er:5.5,ny:52},bear:{hy:18,ex:[25,39],ey:33,er:5.5,ny:53},bunny:{hy:27,ex:[26,38],ey:38.5,er:5,ny:55},
+  frog:{hy:24,ex:[21.5,43.5],ey:25.5,er:7,ny:54},fox:{hy:20,ex:[24,40],ey:32,er:5.5,ny:52},panda:{hy:18,ex:[25,39],ey:32.5,er:6,ny:53},
+  owl:{hy:20,ex:[25,39],ey:32,er:7.5,ny:54},penguin:{hy:17,ex:[26,38],ey:33,er:4.8,ny:55},lion:{hy:20,ex:[26,38],ey:33,er:5,ny:50},
+  robot:{hy:21,ex:[26,38],ey:33,er:5,ny:51},dragon:{hy:18,ex:[25,39],ey:31,er:5.5,ny:52},unicorn:{hx:30,hy:22,ex:[28,37],ey:37,er:4.2,ny:54}};
+const fx1=n=>+n.toFixed(1);
+const starP=(cx,cy,R,r=R*.5)=>'M'+range(0,9).map(i=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r:R;return fx1(cx+q*Math.cos(a))+' '+fx1(cy+q*Math.sin(a))}).join('L')+'Z';
+const heartP=(x,y,s)=>`M${fx1(x)} ${fx1(y+s*.9)}C${fx1(x-s*1.4)} ${fx1(y)} ${fx1(x-s*.9)} ${fx1(y-s*1.2)} ${fx1(x)} ${fx1(y-s*.35)}C${fx1(x+s*.9)} ${fx1(y-s*1.2)} ${fx1(x+s*1.4)} ${fx1(y)} ${fx1(x)} ${fx1(y+s*.9)}Z`;
+const bridge=(x1,x2,y,r)=>`<path d="M${fx1(x1+r)} ${fx1(y-.5)}Q${fx1((x1+x2)/2)} ${fx1(y-3)} ${fx1(x2-r)} ${fx1(y-.5)}" fill="none" stroke="#1d1a33" stroke-width="1.4" stroke-linecap="round"/>`;
+const ITEMS=[
+  {id:'party',s:'hat',n:'Party',f:'Party hat',c:10,H:20,d:'<path d="M-8 0L0-17L8 0Z" fill="#ff5fa2"/><path d="M-5 -4.5L4.5-2.2M-2.8-10L2.4-8.4" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"/><circle cy="-17" r="2.7" fill="#ffd23f"/>'},
+  {id:'cap',s:'hat',n:'Cap',f:'Cap',c:20,H:13,d:'<path d="M-10 0Q-10-11 0-11Q10-11 10 0Z" fill="#1f5fe0"/><path d="M-1-.5Q12-3 17 .5Q12 3-1 1.5Z" fill="#174bb5"/><path d="M0-11V-1" stroke="#174bb5"/><circle cy="-11" r="1.7" fill="#174bb5"/>'},
+  {id:'bobble',s:'hat',n:'Bobble',f:'Bobble hat',c:35,H:20,d:'<path d="M-10.5 0Q-10.5-14 0-14Q10.5-14 10.5 0Z" fill="#e2332a"/><path d="M-5.5-10.5V-3M0-12.5V-3M5.5-10.5V-3" stroke="#b81f17" stroke-width="1.4" stroke-linecap="round"/><rect x="-11.5" y="-3.5" width="23" height="5" rx="2.5" fill="#fff"/><circle cy="-15.5" r="4" fill="#fff"/>'},
+  {id:'wizard',s:'hat',n:'Wizard',f:'Wizard hat',c:55,H:22,d:'<path d="M-10-.5L1-21L10-.5Z" fill="#6a4bd6"/><ellipse cy="-.5" rx="14" ry="2.7" fill="#5537c2"/><path d="'+starP(-1.5,-8,2.8)+starP(3.2,-14,2)+'" fill="#ffd23f"/>'},
+  {id:'top',s:'hat',n:'Top hat',f:'Top hat',c:75,H:17,d:'<rect x="-13" y="-2.5" width="26" height="3.6" rx="1.8" fill="#1d1a33"/><rect x="-8.5" y="-17" width="17" height="15" rx="1.5" fill="#1d1a33"/><rect x="-8.5" y="-6.6" width="17" height="3.3" fill="#e2332a"/>'},
+  {id:'crown',s:'hat',n:'Crown',f:'Crown',earn:p=>p.done,en:'Finish every level to get this.',H:14,d:'<path d="M-11 0V-10L-5.5-5L0-13L5.5-5L11-10V0Z" fill="#ffc61a" stroke="#b88600" stroke-width="1" stroke-linejoin="round"/><circle cx="-5.5" cy="-3" r="1.4" fill="#e2332a"/><circle cy="-3" r="1.6" fill="#1f5fe0"/><circle cx="5.5" cy="-3" r="1.4" fill="#4cc46b"/>'},
+  {id:'round',s:'face',n:'Round',f:'Round glasses',c:15,g:(a,b,y,r)=>`<circle cx="${a}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".25" stroke="#1d1a33" stroke-width="1.5"/><circle cx="${b}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".25" stroke="#1d1a33" stroke-width="1.5"/>`+bridge(a,b,y,r)},
+  {id:'sun',s:'face',n:'Sunglasses',f:'Sunglasses',c:30,g:(a,b,y,r)=>`<ellipse cx="${a}" cy="${y}" rx="${fx1(r+1)}" ry="${fx1(r*.82)}" fill="#1d1a33"/><ellipse cx="${b}" cy="${y}" rx="${fx1(r+1)}" ry="${fx1(r*.82)}" fill="#1d1a33"/><path d="M${fx1(a-r*.5)} ${fx1(y-r*.3)}l${fx1(r*.5)}-${fx1(r*.3)}M${fx1(b-r*.5)} ${fx1(y-r*.3)}l${fx1(r*.5)}-${fx1(r*.3)}" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`+bridge(a,b,y,r)},
+  {id:'stars',s:'face',n:'Stars',f:'Star glasses',c:45,g:(a,b,y,r)=>`<path d="${starP(a,y,r+2,(r+2)*.55)+starP(b,y,r+2,(r+2)*.55)}" fill="#ffd23f" fill-opacity=".75" stroke="#d98a00" stroke-width="1.1" stroke-linejoin="round"/>`+bridge(a,b,y,r)},
+  {id:'hearts',s:'face',n:'Hearts',f:'Heart glasses',c:60,g:(a,b,y,r)=>`<path d="${heartP(a,y,r+.6)+heartP(b,y,r+.6)}" fill="#ff5fa2" fill-opacity=".7" stroke="#c2185b" stroke-width="1.1" stroke-linejoin="round"/>`+bridge(a,b,y,r)},
+  {id:'bow',s:'neck',n:'Bow tie',f:'Bow tie',c:10,d:'<path d="M-1.5 1L-9-3.5V5.5ZM1.5 1L9-3.5V5.5Z" fill="#e2332a" stroke="#b81f17" stroke-width=".8" stroke-linejoin="round"/><rect x="-2.3" y="-1.3" width="4.6" height="4.6" rx="1.2" fill="#b81f17"/>'},
+  {id:'scarf',s:'neck',n:'Scarf',f:'Scarf',c:25,d:'<path d="M-13-2Q0 3 13-2V3.5Q0 8.5-13 3.5Z" fill="#2a8f5b"/><path d="M3.5 3.5H10.5V12H3.5Z" fill="#2a8f5b"/><path d="M-6 .8V5.6M0 2V6.8M6 .8V5.6M3.5 7.5H10.5M3.5 10.5H10.5" stroke="#fff" stroke-width="1.4"/>'},
+  {id:'beads',s:'neck',n:'Beads',f:'Bead necklace',c:40,d:range(0,8).map(i=>{const x=-12+3*i;return `<circle cx="${x}" cy="${fx1(4-x*x/36)}" r="1.8" fill="${['#ff8fc7','#fff','#8fd3ff'][i%3]}" stroke="#1d1a33" stroke-width=".5"/>`}).join('')},
+  {id:'medal',s:'neck',n:'Medal',f:'Gold medal',c:80,d:'<path d="M-6-1L-1.5 5.5H1.5L6-1" fill="none" stroke="#1f5fe0" stroke-width="3" stroke-linejoin="round"/><circle cy="7.2" r="3.8" fill="#ffc61a" stroke="#b88600" stroke-width="1"/><path d="'+starP(0,7.2,2.2)+'" fill="#fff6c9"/>'},
+  {id:'clouds',s:'sky',n:'Clouds',f:'Cloudy sky',c:15,d:'<circle cx="32" cy="32" r="32" fill="#8fd3ff"/><g fill="#fff"><circle cx="9" cy="17" r="3.5"/><circle cx="13.5" cy="14" r="4.5"/><circle cx="18" cy="17" r="3.5"/><rect x="9" y="16" width="9" height="4.5" rx="2"/><circle cx="50" cy="47" r="3"/><circle cx="54" cy="44.5" r="4"/><circle cx="58" cy="47" r="3"/><rect x="50" y="46" width="8" height="4" rx="2"/></g>'},
+  {id:'rainbow',s:'sky',n:'Rainbow',f:'Rainbow',c:35,d:''},
+  {id:'sunset',s:'sky',n:'Sunset',f:'Sunset',c:50,d:'<rect width="64" height="17" fill="#6a5acd"/><rect y="17" width="64" height="15" fill="#d6578e"/><rect y="32" width="64" height="15" fill="#ff8a4c"/><rect y="47" width="64" height="17" fill="#ffc94d"/><circle cx="51" cy="47" r="7" fill="#fff3b0"/>'},
+  {id:'night',s:'sky',n:'Night',f:'Starry night',c:70,d:'<circle cx="32" cy="32" r="32" fill="#1d2a5e"/><circle cx="50" cy="14" r="6" fill="#fff3b0"/><circle cx="53" cy="12" r="5" fill="#1d2a5e"/><path d="'+starP(12,16,2.6)+starP(8,40,2)+starP(56,36,2.2)+starP(20,6,1.6)+starP(44,56,1.8)+'" fill="#fff"/>'}];
+ITEMS.find(i=>i.id==='rainbow').d='<circle cx="32" cy="32" r="32" fill="#bfe6ff"/>'+['#e2332a','#f08a00','#ffd23f','#4cc46b','#1f5fe0','#7b3fe4'].map((c,i)=>`<circle cx="32" cy="50" r="${fx1(36-3.2*i)}" fill="${c}"/>`).join('')+'<circle cx="32" cy="50" r="16.5" fill="#bfe6ff"/><ellipse cx="32" cy="68" rx="44" ry="17" fill="#7fd37a"/>';
+const ITM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const SLOTS=['hat','face','neck','sky'];
+const owns=(p,id)=>{const it=ITM[id];return !!it&&((p.own||[]).includes(id)||!!(it.earn&&it.earn(p)))};
+const purse=p=>Math.max(0,(p.stars||0)-(p.spent||0));
+const avSVG=(id,w)=>{const a=AV.find(x=>x.id===id)||AV[0],an=ANC[a.id],W=w||{},it=k=>W[k]&&ITM[W[k]]&&ITM[W[k]].s===k?ITM[W[k]]:null;let o='';
+  const sk=it('sky'),nk=it('neck'),fc=it('face'),ht=it('hat');
+  if(nk)o+=`<g transform="translate(32 ${Math.min(an.ny,52)})">${nk.d}</g>`;
+  if(fc)o+=fc.g(an.ex[0],an.ex[1],an.ey,an.er);
+  if(ht){const y=an.hy+2,s=Math.min(1.3,(y-1.5)/ht.H);o+=`<g transform="translate(${an.hx||32} ${y}) scale(${fx1(s*100)/100})">${ht.d}</g>`}
+  return `<svg class="avs" viewBox="0 0 64 64" aria-hidden="true">${sk?sk.d:`<circle cx="32" cy="32" r="32" fill="${a.bg}"/>`}${a.d}${o}</svg>`};
 const shade=(hex,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
 const BD=[
   {id:'brave',n:'Brave Climber',d:'Finished the Challenge Climb.',sh:'hex',c:'#7b3fe4',ic:'mount',r:p=>p.placed},
@@ -613,7 +669,7 @@ function badgeSVG(b,on){const c=on?b.c:'#d9d2c0',dk=on?shade(b.c,.72):'#c4bca8',
   return `<svg viewBox="0 0 64 72" aria-hidden="true">${s}</svg>`}
 
 /* data: players, each with their own journey */
-const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{}});
+const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{},own:[],wear:{},spent:0});
 const DB={ver:2,mode:'journey',cur:null,players:[],snd:true,voice:'',slow:false,cs:'auto',E:{t:195,nums:'full',ring:true,half:false,words:true,dfmt:'12',snap:false}};
 const KEY='clock-school-v3';
 let P=null;
@@ -634,6 +690,8 @@ function cleanP(p){const q=newP();if(!p||typeof p!=='object')return q;for(const 
   q.lsDue=typeof p.lsDue==='string'&&LS[p.lsDue]?p.lsDue:p.lsDue===undefined&&!q.placed?'climb':null;
   q.day={};if(p.day&&typeof p.day==='object'&&!Array.isArray(p.day))for(const e of DAY){const o=p.day[e.k];if(o&&typeof o==='object')q.day[e.k]={t:n0(o.t,0,1439,e.t),on:o.on!==false}}
   q.dk={};if(p.dk&&typeof p.dk==='object')for(const e of DAY){const v=Math.floor(+p.dk[e.k]);if(v>0)q.dk[e.k]=Math.min(5,v)}
+  q.spent=n0(p.spent,0,1e7,0);q.own=Array.isArray(p.own)?[...new Set(p.own.filter(id=>typeof id==='string'&&ITM[id]&&!ITM[id].earn))]:[];
+  q.wear={};if(p.wear&&typeof p.wear==='object')for(const s of SLOTS){const id=p.wear[s];if(typeof id==='string'&&ITM[id]&&ITM[id].s===s&&owns(q,id))q.wear[s]=id}
   if(q.placed&&q.lsDue==='climb')q.lsDue=null;
   if(q.done&&q.placed&&q.level<TOP){q.done=false;q.level=TOP;q.hist[TOP]=[];q.calib=null;q.pending={type:'up',level:TOP,aw:q.pending?q.pending.aw:[]};q.lsDue=LV[TOP].ls}
   return q}
@@ -781,7 +839,7 @@ function readout(){const e=E();
   $('#dig').textContent=e.dfmt==='24'?dig24(clk):e.dfmt==='ap'?dap(clk):dig(clk);$('#dig').classList.toggle('gone',e.dfmt==='off');setDn('dn-ex',halfDay()?clk:null);
   svg.setAttribute('aria-valuenow',mod(clk,1440));svg.setAttribute('aria-valuetext',view==='explore'?words(clk):'Clock')}
 function header(){const pl=me();
-  $('#me-av').innerHTML=pl?avSVG(pl.av):avSVG('cat');$('#me-n').textContent=pl?pl.name:"Who's playing?";
+  $('#me-av').innerHTML=pl?avSVG(pl.av,pl.p.wear):avSVG('cat');$('#me-n').textContent=pl?pl.name:"Who's playing?";
   $('#stars').textContent=P?P.stars:0;$('#lvnum').textContent=P&&P.placed?P.level:'?';
   $('#mbar').style.width=(P&&P.placed?prog()/8*100:0)+'%';
   $('#prog').setAttribute('aria-label',P?`${P.stars} stars. ${P.placed?'Level '+P.level+', '+prog()+' of 8 towards the next level':'Challenge Climb not done yet'}. Open progress.`:'Progress')}
@@ -944,8 +1002,8 @@ function renderWho(){const has=DB.players.length>0;
   $('#who-edit').hidden=!has;$('#who-edit').textContent=editing?'Done editing':'Edit players';
   $('#players').classList.toggle('editing',editing);
   $('#players').innerHTML=DB.players.map(x=>editing
-    ?`<div class="pe"><span class="av">${avSVG(x.av)}</span><input value="${esc(x.name)}" maxlength="16" data-n="${esc(x.id)}" aria-label="Name for ${esc(x.name)}"><button data-save="${esc(x.id)}">Save</button><button class="del" data-rm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button></div>`
-    :`<div class="pw"><button class="pl${x.id===DB.cur?' cur':''}" data-id="${esc(x.id)}"><span class="av">${avSVG(x.av)}</span><span><b>${esc(x.name)}</b><small>${x.p.placed?'Level '+x.p.level:'Not started'}</small></span></button></div>`).join('');
+    ?`<div class="pe"><span class="av">${avSVG(x.av,x.p.wear)}</span><input value="${esc(x.name)}" maxlength="16" data-n="${esc(x.id)}" aria-label="Name for ${esc(x.name)}"><button data-save="${esc(x.id)}">Save</button><button class="del" data-rm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button></div>`
+    :`<div class="pw"><button class="pl${x.id===DB.cur?' cur':''}" data-id="${esc(x.id)}"><span class="av">${avSVG(x.av,x.p.wear)}</span><span><b>${esc(x.name)}</b><small>${x.p.placed?'Level '+x.p.level:'Not started'}</small></span></button></div>`).join('');
   $('#addf').hidden=editing||DB.players.length>=8;$('#who-bk').textContent=has?'Back up or move players':'Restore players from a backup code';$('#who-bk').hidden=editing;$('#nm').placeholder=has?"New player's name":'Type your name'}
 function openWho(edit){editing=edit===true&&DB.players.length>0;werr('');renderWho();syncNote();openD($('#who'));if(!DB.players.length)setTimeout(()=>{try{$('#nm').focus()}catch(e){}},50)}
 let startJ=false;
@@ -1007,11 +1065,33 @@ $('#bk-done').addEventListener('click',()=>closeD($('#bkd')));
 $('#bkd').addEventListener('click',e=>{if(e.target===$('#bkd'))closeD($('#bkd'))});
 $('#who-bk').addEventListener('click',openBk);
 
-/* avatars */
-function renderAv(){const pl=me();if(!pl)return;
-  $('#avgrid').innerHTML=AV.map(a=>{const open=avOpen(a,P);return `<button class="avo${pl.av===a.id?' cur':''}" data-av="${a.id}"${open?'':' disabled'} aria-label="${a.n}${open?'':', locked'}">${avSVG(a.id)}<span>${a.n}</span>${open?'':`<small>${a.lv===99?'Finish it all':'Level '+a.lv}</small>`}</button>`}).join('')}
-const openAv=()=>{if(!me())return;renderAv();openD($('#avd'))};
-$('#avgrid').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b||b.disabled)return;me().av=b.dataset.av;renderAv();header();$('#p-av').innerHTML=avSVG(me().av);save()});
+/* avatars and My look */
+let avTab='animal',avTry=null;
+const STARI='<svg class="mst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z" fill="#ffb300"/></svg>';
+function renderAv(){const pl=me();if(!pl)return;const w=P.wear,tw={...w},pu=purse(P);if(avTry)tw[ITM[avTry].s]=avTry;
+  $('#av-big').innerHTML=avSVG(pl.av,tw);$('#p-av').innerHTML=avSVG(pl.av,w);$('#av-purse').textContent=pu;
+  $$('#av-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===avTab)));
+  if(avTab==='animal')$('#avgrid').innerHTML=AV.map(a=>{const open=avOpen(a,P);return `<button class="avo${pl.av===a.id?' cur':''}" data-av="${a.id}"${open?'':' disabled'} aria-label="${a.n}${open?'':', locked'}">${avSVG(a.id,w)}<span>${a.n}</span>${open?'':`<small>${a.lv===99?'Finish it all':'Level '+a.lv}</small>`}</button>`}).join('');
+  else $('#avgrid').innerHTML=`<button class="avo${w[avTab]?'':' cur'}" data-it="" aria-label="None">${avSVG(pl.av,{...w,[avTab]:''})}<span>None</span></button>`+
+    ITEMS.filter(i=>i.s===avTab).map(it=>{const own=owns(P,it.id),on=w[avTab]===it.id,lab=on?'Wearing':own?'Yours':it.earn?'Finish it all':STARI+it.c;
+      return `<button class="avo${on?' cur':''}${avTry===it.id?' try':''}${!own&&!it.earn&&it.c>pu?' dear':''}" data-it="${it.id}" aria-label="${it.f}, ${on?'wearing':own?'yours':it.earn?'finish every level to get it':it.c+' stars'}">${avSVG(pl.av,{...w,[avTab]:it.id})}<span>${it.n}</span><small>${lab}</small></button>`}).join('');
+  const b=$('#av-buy');b.hidden=true;let msg;
+  if(avTry){const it=ITM[avTry];
+    if(it.earn)msg=it.f+'. '+it.en;
+    else if(pu>=it.c){msg=it.f+'. Do you want it?';b.hidden=false;b.textContent='Buy for '+it.c+' stars'}
+    else msg=`${it.f}. You need ${it.c-pu} more star${it.c-pu>1?'s':''}. Keep going!`}
+  else msg=avTab==='animal'?'Climb the levels to unlock more animals.':'Tap something to try it on.';
+  $('#av-msg').textContent=msg}
+const openAv=()=>{if(!me())return;avTry=null;renderAv();openD($('#avd'))};
+$('#av-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;avTab=b.dataset.t;avTry=null;renderAv()});
+$('#avgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!P)return;
+  if(b.dataset.av){me().av=b.dataset.av;avTry=null}
+  else if(b.dataset.it!==undefined){const id=b.dataset.it;
+    if(!id){delete P.wear[avTab];avTry=null}else if(owns(P,id)){P.wear[avTab]=id;avTry=null}else avTry=avTry===id?null:id}
+  renderAv();header();save()});
+$('#av-buy').addEventListener('click',()=>{const it=avTry&&ITM[avTry];if(!it||it.earn||owns(P,it.id)||purse(P)<it.c)return;
+  P.spent+=it.c;P.own.push(it.id);P.wear[it.s]=it.id;avTry=null;tones([660,880,1320]);renderAv();header();save();
+  $('#av-msg').textContent='It’s yours! '+it.f+' looks great.'});
 $('#av-done').addEventListener('click',()=>closeD($('#avd')));
 $('#p-av').addEventListener('click',openAv);$('#p-avl').addEventListener('click',openAv);
 
@@ -1096,7 +1176,7 @@ $('#tchart').addEventListener('click',e=>{const b=e.target.closest('.tcol');if(!
 /* progress sheet */
 let ptab='j',bsel=null;
 function pRender(){const pl=me();if(!pl)return;
-  $('#p-av').innerHTML=avSVG(pl.av);$('#p-t').textContent=pl.name;
+  $('#p-av').innerHTML=avSVG(pl.av,P.wear);$('#p-t').textContent=pl.name;
   $$('#p-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===ptab)));
   ['j','b','m','t'].forEach(t=>{const el=$('#pt-'+t);el.classList.toggle('off',t!==ptab);el.inert=t!==ptab});
   $('#pl-num').textContent=P.placed?P.level:'?';

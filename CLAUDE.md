@@ -34,12 +34,17 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
 - `LS`: short lessons; the big clock demonstrates while the card explains. `climb` is the Challenge Climb intro.
   `day` builds its steps from the player's times (a getter); steps can carry `labs` (one caption per time).
 - Rewards: `AV` (12 SVG animal avatars, unlocked by level) and `BD` (16 SVG badges with rules `r(p)`).
+- My look (Progress, then My look): `ITEMS` to wear in 4 slots (hat, face, neck, sky), bought with stars. Stars to
+  spend = `p.stars - p.spent`; the header still shows stars earned. `ANC` holds each animal's hat base, eye and chin
+  positions so one drawing fits every animal; `avSVG(id, wear)` draws the outfit (round crop via `svg.avs`).
+  The crown is earned (finish every level), not bought. Tapping an item you don't own tries it on; Buy confirms.
 - Modes are tabs: Journey (default), Explore, Learn (lesson list; lessons play on the big clock).
 - Clock options (the sliders button in Explore) holds only the Explore clock face. Settings (Progress, then Settings)
   holds voice, speed, sound effects, colours and the "My day" times for the current player.
 - Data: `DB` = {ver, mode, cur, players[], snd, voice, slow, cs, bkAt, E (explore settings)} in localStorage key
   `clock-school-v3`. Each player: {id, name (unique, case-insensitive), av, upd, p (progress)}. `p.day` holds only the
-  routine times a grown-up changed: {key: {t (minutes), on}}; `p.dk` = {key: 0 to 5}.
+  routine times a grown-up changed: {key: {t (minutes), on}}; `p.dk` = {key: 0 to 5};
+  `p.own` (bought item ids), `p.wear` {slot: id}, `p.spent`.
 - Account sync (Claude artifact only, when signed in): one private doc per player in `data/users/<id>`; newer `upd` wins,
   practice days merge by max, same-name players merge keeping more stars. Standalone uses device storage only.
 - Journey: questions alternate read ("What time?") and set ("Set the clock"); 25% bonus review questions weighted

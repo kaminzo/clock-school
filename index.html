@@ -260,7 +260,7 @@ svg.avs{clip-path:circle(50%);-webkit-clip-path:circle(50%)}
 .lu h2{font-size:38px}
 .kick{margin:0;color:var(--soft);font-size:16px}
 .luname{margin:0;font:600 22px/1.2 Fredoka,sans-serif;color:var(--blue)}
-.lutip{margin:0;max-width:34ch}
+.lutip{margin:0;max-width:34ch;text-wrap:balance}
 .lu>button{min-width:160px;margin-top:4px}
 .aw{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .awi{margin:0;display:grid;justify-items:center;align-content:start;gap:2px;width:86px;font:600 13px/1.15 Fredoka,sans-serif}
@@ -669,7 +669,7 @@ function badgeSVG(b,on){const c=on?b.c:'#d9d2c0',dk=on?shade(b.c,.72):'#c4bca8',
   return `<svg viewBox="0 0 64 72" aria-hidden="true">${s}</svg>`}
 
 /* data: players, each with their own journey */
-const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{},own:[],wear:{},spent:0});
+const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{},own:[],wear:{},spent:0,shopAt:-1});
 const DB={ver:2,mode:'journey',cur:null,players:[],snd:true,voice:'',slow:false,cs:'auto',E:{t:195,nums:'full',ring:true,half:false,words:true,dfmt:'12',snap:false}};
 const KEY='clock-school-v3';
 let P=null;
@@ -690,7 +690,7 @@ function cleanP(p){const q=newP();if(!p||typeof p!=='object')return q;for(const 
   q.lsDue=typeof p.lsDue==='string'&&LS[p.lsDue]?p.lsDue:p.lsDue===undefined&&!q.placed?'climb':null;
   q.day={};if(p.day&&typeof p.day==='object'&&!Array.isArray(p.day))for(const e of DAY){const o=p.day[e.k];if(o&&typeof o==='object')q.day[e.k]={t:n0(o.t,0,1439,e.t),on:o.on!==false}}
   q.dk={};if(p.dk&&typeof p.dk==='object')for(const e of DAY){const v=Math.floor(+p.dk[e.k]);if(v>0)q.dk[e.k]=Math.min(5,v)}
-  q.spent=n0(p.spent,0,1e7,0);q.own=Array.isArray(p.own)?[...new Set(p.own.filter(id=>typeof id==='string'&&ITM[id]&&!ITM[id].earn))]:[];
+  q.spent=n0(p.spent,0,1e7,0);q.shopAt=n0(p.shopAt,-1,1e7,-1);q.own=Array.isArray(p.own)?[...new Set(p.own.filter(id=>typeof id==='string'&&ITM[id]&&!ITM[id].earn))]:[];
   q.wear={};if(p.wear&&typeof p.wear==='object')for(const s of SLOTS){const id=p.wear[s];if(typeof id==='string'&&ITM[id]&&ITM[id].s===s&&owns(q,id))q.wear[s]=id}
   if(q.placed&&q.lsDue==='climb')q.lsDue=null;
   if(q.done&&q.placed&&q.level<TOP){q.done=false;q.level=TOP;q.hist[TOP]=[];q.calib=null;q.pending={type:'up',level:TOP,aw:q.pending?q.pending.aw:[]};q.lsDue=LV[TOP].ls}
@@ -908,12 +908,14 @@ function record(c){if(!Q.first)return;Q.first=false;
   const fast=h.length===4&&h.every(x=>x.c&&x.f);
   if(h.filter(x=>x.c).length>=8||fast){P.calib=null;
     if(P.level<TOP)enterLevel(P.level+1,'up');
-    else if(!P.done){P.done=true;P.pending={type:'master',level:TOP,aw:[]}}}}
+    else if(!P.done){P.done=true;P.pending={type:'master',level:TOP,aw:['it:crown']}}}}
 function placeAt(l){P.placed=true;enterLevel(l,'placed');P.calib={n:0,w:0}}
 const climbMsg=(st,d)=>st==='up'?'Yes! Up to the next step.':st==='stay'?'Yes! One more at this step.':st==='end'?'Yes! You climbed all the way!':d;
 function awards(){const nb=BD.filter(b=>b.r(P)&&!P.got.includes(b.id)).map(b=>b.id),na=AV.filter(a=>avOpen(a,P)&&!P.gotAv.includes(a.id)).map(a=>'av:'+a.id);
-  if(!nb.length&&!na.length)return;P.got.push(...nb);P.gotAv.push(...na.map(x=>x.slice(3)));
-  if(P.pending)P.pending.aw=[...(P.pending.aw||[]),...nb,...na];else P.pending={type:'award',level:P.level,aw:[...nb,...na]}}
+  let ni=[];const pu=purse(P),aff=ITEMS.filter(i=>!i.earn&&!owns(P,i.id)&&i.c<=pu);
+  if(P.placed&&aff.length&&(P.shopAt<0||P.stars-P.shopAt>=30)){P.shopAt=P.stars;ni=aff.sort((a,b)=>b.c-a.c).slice(0,3).map(i=>'it:'+i.id)}
+  if(!nb.length&&!na.length&&!ni.length)return;P.got.push(...nb);P.gotAv.push(...na.map(x=>x.slice(3)));
+  if(P.pending)P.pending.aw=[...(P.pending.aw||[]),...nb,...na,...ni];else P.pending={type:'award',level:P.level,aw:[...nb,...na,...ni]}}
 const say=(v,txt,on,bad)=>{const q=$('#q-'+v);q.textContent=txt;q.classList.toggle('said',on);q.classList.toggle('bad',!!bad)};
 const fx=el=>{if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
 const oops=()=>tones([392,311]);
@@ -972,15 +974,19 @@ $('#who').addEventListener('cancel',e=>{if(!me())e.preventDefault()});
 
 /* celebrations: level ups and rewards */
 const lu=$('#lvlup');
-function awardHTML(aw){const items=aw.slice(0,6).map(x=>{if(x.startsWith('av:')){const a=AV.find(y=>y.id===x.slice(3));return a?`<button class="awi" data-wear="${a.id}">${avSVG(a.id)}<span>${a.n}</span><small>Wear it</small></button>`:''}
+function awardHTML(aw){const items=aw.slice(0,6).map(x=>{
+  if(x.startsWith('it:')){const it=ITM[x.slice(3)],pl=me();if(!it||!pl||!P)return '';const own=owns(P,it.id);
+    return `<button class="awi" data-${own?'put':'try'}="${it.id}">${avSVG(pl.av,{...P.wear,[it.s]:it.id})}<span>${it.f}</span><small>${own?(P.wear[it.s]===it.id?'Wearing it':'Wear it'):'Try it on'}</small></button>`}
+  if(x.startsWith('av:')){const a=AV.find(y=>y.id===x.slice(3));return a?`<button class="awi" data-wear="${a.id}">${avSVG(a.id)}<span>${a.n}</span><small>Wear it</small></button>`:''}
   const b=BD.find(y=>y.id===x);return b?`<figure class="awi">${badgeSVG(b,1)}<figcaption>${b.n}</figcaption></figure>`:''}).join('');
   return items+(aw.length>6?`<p class="more">and ${aw.length-6} more in your progress</p>`:'')}
 function showLevel(fromNext){const p=P.pending;if(!p)return;P.pending=null;save();const aw=p.aw||[];
   $('#medal').style.display=p.type==='award'?'none':'';
   if(p.type==='master'){$('#lu-k').textContent='Every level done';$('#lu-t').textContent='Clock master!';$('#lu-n').textContent='You can read any clock.';$('#lu-tip').textContent='Keep playing to keep every part of the hour green.'}
-  else if(p.type==='award'){const nb=aw.filter(x=>!x.startsWith('av:')),na=aw.length-nb.length;
-    $('#lu-k').textContent='Well done!';$('#lu-t').textContent=nb.length&&na?'New rewards!':nb.length>1?'New badges!':nb.length?'New badge!':'New avatar!';
-    $('#lu-n').textContent=nb.length===1&&!na?BD.find(b=>b.id===nb[0]).n:'';$('#lu-tip').textContent=nb.length===1&&!na?BD.find(b=>b.id===nb[0]).d:''}
+  else if(p.type==='award'){const nb=aw.filter(x=>!x.startsWith('av:')&&!x.startsWith('it:')&&BD.some(b=>b.id===x)),na=aw.filter(x=>x.startsWith('av:')).length,ni=aw.filter(x=>x.startsWith('it:')).length;
+    $('#lu-k').textContent='Well done!';$('#lu-t').textContent=nb.length&&na?'New rewards!':nb.length>1?'New badges!':nb.length?'New badge!':na?'New avatar!':'Stars to spend!';
+    $('#lu-n').textContent=nb.length===1&&!na&&!ni?BD.find(b=>b.id===nb[0]).n:'';
+    $('#lu-tip').textContent=nb.length===1&&!na&&!ni?BD.find(b=>b.id===nb[0]).d:ni&&!nb.length&&!na?`You have ${purse(P)} stars. Tap one to try it on.`:''}
   else{const lv=LV[p.level];$('#lu-k').textContent=p.type==='up'?'New level unlocked':p.type==='down'?"Let's practise this one first":'Challenge Climb done! You start at';$('#lu-t').textContent='Level '+p.level;$('#lu-n').textContent=lv.n;$('#lu-tip').textContent=p.type==='down'?'Those were tricky. A bit more practice here, then up you go!':lv.ls?'First, a short lesson: '+LS[lv.ls].n+'.':lv.tip}
   $('#lu-n').hidden=!$('#lu-n').textContent;$('#lu-tip').hidden=!$('#lu-tip').textContent;
   $('#lu-aw').innerHTML=awardHTML(aw);$('#lu-aw').hidden=!aw.length;
@@ -988,7 +994,11 @@ function showLevel(fromNext){const p=P.pending;if(!p)return;P.pending=null;save(
   const md=$('#medal');md.classList.remove('pop');void md.getBoundingClientRect();md.classList.add('pop');
   tones([523,659,784,1047]);openD(lu);try{$('#lu-go').focus()}catch(e){}
   lu.dataset.cont=fromNext||p.type!=='award'?'1':'0'}
-$('#lu-aw').addEventListener('click',e=>{const b=e.target.closest('[data-wear]');if(!b)return;const pl=me();if(!pl)return;pl.av=b.dataset.wear;$$('#lu-aw [data-wear] small').forEach(s=>s.textContent='Wear it');b.querySelector('small').textContent='Wearing it';header();save()});
+$('#lu-aw').addEventListener('click',e=>{const t=e.target.closest('[data-try],[data-put]');
+  if(t&&P){const id=t.dataset.try||t.dataset.put,it=ITM[id];if(!it)return;
+    if(t.dataset.put){P.wear[it.s]=id;$$('#lu-aw [data-put] small').forEach(s=>s.textContent='Wear it');t.querySelector('small').textContent='Wearing it';header();save();return}
+    avResume=lu.dataset.cont==='1';closeD(lu);avTab=it.s;avTry=id;P.shopAt=P.stars;renderAv();openD($('#avd'));save();return}
+  const b=e.target.closest('[data-wear]');if(!b)return;const pl=me();if(!pl)return;pl.av=b.dataset.wear;$$('#lu-aw [data-wear] small').forEach(s=>s.textContent='Wear it');b.querySelector('small').textContent='Wearing it';header();save()});
 $('#lu-go').addEventListener('click',()=>{closeD(lu);if(lu.dataset.cont==='1')nextQ()});
 lu.addEventListener('cancel',()=>{if(lu.dataset.cont==='1')setTimeout(nextQ,0)});
 
@@ -1082,7 +1092,9 @@ function renderAv(){const pl=me();if(!pl)return;const w=P.wear,tw={...w},pu=purs
     else msg=`${it.f}. You need ${it.c-pu} more star${it.c-pu>1?'s':''}. Keep going!`}
   else msg=avTab==='animal'?'Climb the levels to unlock more animals.':'Tap something to try it on.';
   $('#av-msg').textContent=msg}
-const openAv=()=>{if(!me())return;avTry=null;renderAv();openD($('#avd'))};
+let avResume=false;
+const openAv=()=>{if(!me())return;avTry=null;P.shopAt=P.stars;renderAv();openD($('#avd'));save()};
+$('#avd').addEventListener('close',()=>{avTry=null;if(avResume){avResume=false;if(DB.mode==='journey')nextQ()}});
 $('#av-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;avTab=b.dataset.t;avTry=null;renderAv()});
 $('#avgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!P)return;
   if(b.dataset.av){me().av=b.dataset.av;avTry=null}

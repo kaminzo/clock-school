@@ -38,13 +38,16 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   spend = `p.stars - p.spent`; the header still shows stars earned. `ANC` holds each animal's hat base, eye and chin
   positions so one drawing fits every animal; `avSVG(id, wear)` draws the outfit (round crop via `svg.avs`).
   The crown is earned (finish every level), not bought. Tapping an item you don't own tries it on; Buy confirms.
+  Shopping nudge (in `awards()`): a "Stars to spend!" pop-up with up to 3 affordable items the first time something is
+  affordable, then at most once per 30 stars and only if My look hasn't been opened since (`p.shopAt`). Tapping a
+  tile opens My look with it tried on. The finish pop-up includes the crown with "Wear it".
 - Modes are tabs: Journey (default), Explore, Learn (lesson list; lessons play on the big clock).
 - Clock options (the sliders button in Explore) holds only the Explore clock face. Settings (Progress, then Settings)
   holds voice, speed, sound effects, colours and the "My day" times for the current player.
 - Data: `DB` = {ver, mode, cur, players[], snd, voice, slow, cs, bkAt, E (explore settings)} in localStorage key
   `clock-school-v3`. Each player: {id, name (unique, case-insensitive), av, upd, p (progress)}. `p.day` holds only the
   routine times a grown-up changed: {key: {t (minutes), on}}; `p.dk` = {key: 0 to 5};
-  `p.own` (bought item ids), `p.wear` {slot: id}, `p.spent`.
+  `p.own` (bought item ids), `p.wear` {slot: id}, `p.spent`, `p.shopAt` (stars at last nudge or visit).
 - Account sync (Claude artifact only, when signed in): one private doc per player in `data/users/<id>`; newer `upd` wins,
   practice days merge by max, same-name players merge keeping more stars. Standalone uses device storage only.
 - Journey: questions alternate read ("What time?") and set ("Set the clock"); 25% bonus review questions weighted

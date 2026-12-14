@@ -164,15 +164,23 @@ textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .ocl{display:grid;gap:11px}
 #gsheet .sheet{gap:11px}
 #gsheet .chips button{min-height:42px;padding:6px 13px;font-size:15px}
-.dlist{display:grid;gap:7px}
-.drow{display:flex;align-items:center;gap:8px}
-.dchip{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:40px;padding:4px 12px;font-size:15px;font-weight:500;border-radius:12px;box-shadow:0 3px 0 var(--drop)}
+.dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+.dgate,.dbody{display:grid;gap:10px}
+.dbody[hidden],.dgate[hidden]{display:none}
+.glab{font:600 22px Fredoka,sans-serif}
+.donrow{display:flex;align-items:center;gap:12px}
+.donrow .seg{flex:1;max-width:220px}
+.lb.gate{border-style:dashed;color:var(--soft);opacity:.75}
+.lb.gate svg,.lki svg{width:15px;height:15px}
+.pday{margin:4px 0 0;display:flex;gap:6px;align-items:flex-start}
+.lki{flex:none;color:var(--soft);padding-top:1px}
+.drow{display:grid;gap:4px;min-width:0}
+.dchip{min-width:0;display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:32px;padding:2px 10px;font-size:14px;white-space:nowrap;overflow:hidden;font-weight:500;border-radius:12px;box-shadow:0 3px 0 var(--drop)}
 .dchip::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid currentColor;vertical-align:0}
 .dchip[aria-pressed=true]::before{background:currentColor}
 .dchip[aria-pressed=false]{color:var(--soft);text-decoration:line-through}
-.drow input{flex:none;width:136px;min-height:40px;padding:4px 8px;font:500 16px Andika,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px}
+.drow input{width:100%;min-width:0;min-height:38px;padding:4px 8px;font:500 16px Andika,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px}
 .drow input:disabled{opacity:.45}
-@media(min-width:560px){.dlist{grid-template-columns:1fr 1fr;column-gap:16px}}
 .lshow .dn{vertical-align:-7px}
 .players.editing{grid-template-columns:minmax(0,1fr)}
 .pe{display:flex;align-items:center;gap:8px}
@@ -283,7 +291,7 @@ button.awi svg{width:46px;height:46px}
 @media(max-width:480px){.lt{font-size:19px}h1{display:none}.status{margin-left:auto}.tabs button{font-size:16px}.card{--oh:78px}[data-sz=a] .card{--oh:60px}[data-sz=c] .card{--oh:96px}.opt{font-size:16px;padding:8px 32px 8px 10px}.btns button{padding:8px 14px}.dig{font-size:18px}.status{padding:4px 10px 4px 5px;gap:6px}.mbar{width:36px}.me{max-width:9.5em}.heatrow svg{width:124px;height:124px}.sheet{gap:12px}.who h2{font-size:22px}.avbtn{width:50px;height:50px}}
 @media(max-height:620px){.tip{display:none}.dig{margin:0}.btns{margin-top:8px}.tabs button{min-height:40px}.ltext{min-height:2.7em}}
 @media(max-height:640px){#psheet .sheet{gap:9px;padding:14px 18px}#psheet .badge.big{width:44px;height:44px;font-size:22px}#psheet .lb{width:28px;height:28px;font-size:13px}.heatrow svg{width:110px;height:110px}.stats div{padding:6px 10px}.stats dd{font-size:18px}.lu .medal{width:56px;height:56px}.lu h2{font-size:30px}}
-@media(max-height:640px){#osheet .sheet,#gsheet .sheet{gap:8px;padding:14px 18px}#osheet .seg button,#osheet .chips button,#gsheet .seg button,#gsheet .chips button{min-height:38px}#osheet h2,#gsheet h2{font-size:24px}#osheet .row,#gsheet .row{gap:5px}.ocl{gap:8px}.dlist{gap:5px}.dchip,.drow input{min-height:36px}}
+@media(max-height:640px){#osheet .sheet,#gsheet .sheet{gap:8px;padding:14px 18px}#osheet .seg button,#osheet .chips button,#gsheet .seg button,#gsheet .chips button{min-height:38px}#osheet h2,#gsheet h2{font-size:24px}#osheet .row,#gsheet .row{gap:5px}.ocl{gap:8px}.dlist{gap:6px 10px}.dchip{min-height:28px}.drow input{min-height:34px}.dbody{gap:7px}}
 @media(max-height:480px){h1{display:none}.app{row-gap:4px}.qrow,.icon,.status,.me{min-height:40px}.icon{min-width:40px}.tabs button{min-height:38px}.card{padding:8px 14px;--oh:54px}[data-sz=c] .card{--oh:72px}.opt{font-size:16px;padding:6px 12px}.say{min-height:1.2em}.tip{display:none}.btns{margin-top:6px}.btns button{min-height:44px;padding:8px 14px}.ltext{min-height:2.7em}.lshow{min-height:1.2em}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}.pop{animation:none}button{transition:none}.mbar i,.meter i{transition:none}}
 </style>
@@ -411,9 +419,18 @@ button.awi svg{width:46px;height:46px}
       <div class="row"><span class="lab" id="o-cl">Colours</span><div class="seg s3" id="o-cs" role="group" aria-labelledby="o-cl"><button data-v="auto">Match device</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
     </div>
     <div class="ptab off" id="gt-d">
-      <p class="small" id="d-info" style="margin:0"></p>
-      <div class="dlist" id="d-list"></div>
-      <button class="link" id="d-reset" style="justify-self:start">Use the usual times</button>
+      <div class="dgate" id="d-gate">
+        <p class="small" style="margin:0">For grown-ups. My day is the last level of the journey: your child learns their own school-day times, like when school starts and bedtime.</p>
+        <label class="glab" id="d-q" for="d-ans">What is 23 × 14?</label>
+        <form class="addrow" id="d-gf"><input id="d-ans" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4"><button class="primary" type="submit">Open</button></form>
+        <p class="err" id="d-gerr" role="alert" hidden></p>
+      </div>
+      <div class="dbody" id="d-body" hidden>
+        <p class="small" id="d-info" style="margin:0"></p>
+        <div class="dlist" id="d-list"></div>
+        <div class="donrow"><span class="lab" id="d-onl">Use in the journey</span><div class="seg s2" id="d-on" role="group" aria-labelledby="d-onl"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+        <p class="small" id="d-state" style="margin:0"></p>
+      </div>
     </div>
   </div>
 </div></dialog>
@@ -426,6 +443,7 @@ button.awi svg{width:46px;height:46px}
       <div class="lvnow"><span class="badge big" id="pl-num">?</span><div><b id="pl-name">Finding your level</b><p class="small" id="pl-rule"></p></div></div>
       <div class="meter"><i id="pl-bar"></i></div>
       <div class="ladder" id="ladder"></div>
+      <p class="small pday" id="pl-day" hidden><span class="lki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span>Level 24, My day, opens when a grown-up sets it up in Settings.</p>
       <dl class="stats"><div><dt>Stars</dt><dd id="st-stars">0</dd></div><div><dt>Best run</dt><dd id="st-best">0</dd></div><div><dt>Typical answer</dt><dd id="st-time">none yet</dd></div></dl>
     </div>
     <div class="ptab off" id="pt-b"><p class="binfo" id="b-info"></p><div class="badges" id="badges"></div></div>
@@ -528,6 +546,7 @@ const LV=[null,
   {n:'24-hour, any minute',ms:ALL,fmt:'h24',tip:'Any minute of the day, on the 24-hour clock.'},
   {n:'My day',ms:ALL,fmt:'ap',ls:'day',day:1}];
 const TOP=LV.length-1;
+const topL=p=>p&&p.myDay?TOP:TOP-1;
 /* My day: a grown-up sets the times in Settings; the last level uses them */
 const DAY=[{k:'wake',n:'Wake up',t:420,s:'Show when you wake up',r:'Time to wake up!',q:'When do you wake up?',a:'You wake up at'},
   {k:'brk',n:'Breakfast',t:450,s:'Show when you have breakfast',r:'Breakfast time!',q:'When do you have breakfast?',a:'You have breakfast at'},
@@ -628,7 +647,7 @@ const ITEMS=[
   {id:'bobble',s:'hat',n:'Bobble',f:'Bobble hat',c:35,H:20,d:'<path d="M-10.5 0Q-10.5-14 0-14Q10.5-14 10.5 0Z" fill="#e2332a"/><path d="M-5.5-10.5V-3M0-12.5V-3M5.5-10.5V-3" stroke="#b81f17" stroke-width="1.4" stroke-linecap="round"/><rect x="-11.5" y="-3.5" width="23" height="5" rx="2.5" fill="#fff"/><circle cy="-15.5" r="4" fill="#fff"/>'},
   {id:'wizard',s:'hat',n:'Wizard',f:'Wizard hat',c:55,H:22,d:'<path d="M-10-.5L1-21L10-.5Z" fill="#6a4bd6"/><ellipse cy="-.5" rx="14" ry="2.7" fill="#5537c2"/><path d="'+starP(-1.5,-8,2.8)+starP(3.2,-14,2)+'" fill="#ffd23f"/>'},
   {id:'top',s:'hat',n:'Top hat',f:'Top hat',c:75,H:17,d:'<rect x="-13" y="-2.5" width="26" height="3.6" rx="1.8" fill="#1d1a33"/><rect x="-8.5" y="-17" width="17" height="15" rx="1.5" fill="#1d1a33"/><rect x="-8.5" y="-6.6" width="17" height="3.3" fill="#e2332a"/>'},
-  {id:'crown',s:'hat',n:'Crown',f:'Crown',earn:p=>p.done,en:'Finish every level to get this.',H:14,d:'<path d="M-11 0V-10L-5.5-5L0-13L5.5-5L11-10V0Z" fill="#ffc61a" stroke="#b88600" stroke-width="1" stroke-linejoin="round"/><circle cx="-5.5" cy="-3" r="1.4" fill="#e2332a"/><circle cy="-3" r="1.6" fill="#1f5fe0"/><circle cx="5.5" cy="-3" r="1.4" fill="#4cc46b"/>'},
+  {id:'crown',s:'hat',n:'Crown',f:'Crown',earn:p=>p.done||p.master,en:'Finish every level to get this.',H:14,d:'<path d="M-11 0V-10L-5.5-5L0-13L5.5-5L11-10V0Z" fill="#ffc61a" stroke="#b88600" stroke-width="1" stroke-linejoin="round"/><circle cx="-5.5" cy="-3" r="1.4" fill="#e2332a"/><circle cy="-3" r="1.6" fill="#1f5fe0"/><circle cx="5.5" cy="-3" r="1.4" fill="#4cc46b"/>'},
   {id:'round',s:'face',n:'Round',f:'Round glasses',c:15,g:(a,b,y,r)=>`<circle cx="${a}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".25" stroke="#1d1a33" stroke-width="1.5"/><circle cx="${b}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".25" stroke="#1d1a33" stroke-width="1.5"/>`+bridge(a,b,y,r)},
   {id:'sun',s:'face',n:'Sunglasses',f:'Sunglasses',c:30,g:(a,b,y,r)=>`<ellipse cx="${a}" cy="${y}" rx="${fx1(r+1)}" ry="${fx1(r*.82)}" fill="#1d1a33"/><ellipse cx="${b}" cy="${y}" rx="${fx1(r+1)}" ry="${fx1(r*.82)}" fill="#1d1a33"/><path d="M${fx1(a-r*.5)} ${fx1(y-r*.3)}l${fx1(r*.5)}-${fx1(r*.3)}M${fx1(b-r*.5)} ${fx1(y-r*.3)}l${fx1(r*.5)}-${fx1(r*.3)}" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`+bridge(a,b,y,r)},
   {id:'stars',s:'face',n:'Stars',f:'Star glasses',c:45,g:(a,b,y,r)=>`<path d="${starP(a,y,r+2,(r+2)*.55)+starP(b,y,r+2,(r+2)*.55)}" fill="#ffd23f" fill-opacity=".75" stroke="#d98a00" stroke-width="1.1" stroke-linejoin="round"/>`+bridge(a,b,y,r)},
@@ -689,7 +708,7 @@ function badgeSVG(b,on){const c=on?b.c:'#d9d2c0',dk=on?shade(b.c,.72):'#c4bca8',
   return `<svg viewBox="0 0 64 72" aria-hidden="true">${s}</svg>`}
 
 /* data: players, each with their own journey */
-const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{},own:[],wear:{},spent:0,shopAt:-1,dw:true});
+const newP=()=>({stars:0,streak:0,best:0,fastRun:0,bestFast:0,level:1,placed:false,placeN:0,done:false,hist:{},sect:range(0,11).map(()=>[]),times:[],pending:null,lsDue:'climb',got:[],gotAv:[...FREE],climb:{ci:0,r:0,w:0},calib:null,days:{},day:{},dk:{},own:[],wear:{},spent:0,shopAt:-1,dw:true,myDay:false,master:false});
 const DB={ver:2,mode:'journey',cur:null,players:[],snd:true,voice:'',slow:false,cs:'auto',E:{t:195,nums:'full',ring:true,half:false,words:true,dfmt:'12',snap:false}};
 const KEY='clock-school-v3';
 let P=null;
@@ -710,11 +729,13 @@ function cleanP(p){const q=newP();if(!p||typeof p!=='object')return q;for(const 
   q.lsDue=typeof p.lsDue==='string'&&LS[p.lsDue]?p.lsDue:p.lsDue===undefined&&!q.placed?'climb':null;
   q.day={};if(p.day&&typeof p.day==='object'&&!Array.isArray(p.day))for(const e of DAY){const o=p.day[e.k];if(o&&typeof o==='object')q.day[e.k]={t:n0(o.t,0,1439,e.t),on:o.on!==false}}
   q.dk={};if(p.dk&&typeof p.dk==='object')for(const e of DAY){const v=Math.floor(+p.dk[e.k]);if(v>0)q.dk[e.k]=Math.min(5,v)}
+  q.myDay=p.myDay===true||(p.myDay===undefined&&q.level===TOP&&(Object.keys(q.day).length>0||q.done));q.master=p.master===true||q.done;
   q.spent=n0(p.spent,0,1e7,0);q.shopAt=n0(p.shopAt,-1,1e7,-1);q.own=Array.isArray(p.own)?[...new Set(p.own.filter(id=>typeof id==='string'&&ITM[id]&&!ITM[id].earn))]:[];
   q.wear={};if(p.wear&&typeof p.wear==='object')for(const s of SLOTS){const id=p.wear[s];if(typeof id==='string'&&ITM[id]&&ITM[id].s===s&&owns(q,id))q.wear[s]=id}
   if(q.placed&&q.lsDue==='climb')q.lsDue=null;
   if(!p.dw&&q.placed&&q.level>=20&&q.level<=23&&!q.lsDue&&!q.pending)q.lsDue='digital';q.dw=true;
-  if(q.done&&q.placed&&q.level<TOP){q.done=false;q.level=TOP;q.hist[TOP]=[];q.calib=null;q.pending={type:'up',level:TOP,aw:q.pending?q.pending.aw:[]};q.lsDue=LV[TOP].ls}
+  if(q.level===TOP&&!q.myDay){q.level=TOP-1;q.done=q.placed;q.master=q.master||q.placed;if(q.pending&&q.pending.level===TOP&&q.pending.type!=='award')q.pending=null;if(q.lsDue==='day')q.lsDue=null}
+  if(q.done&&q.myDay&&q.placed&&q.level<TOP){q.done=false;q.level=TOP;q.hist[TOP]=[];q.calib=null;q.pending={type:'up',level:TOP,aw:q.pending?q.pending.aw:[]};q.lsDue=LV[TOP].ls}
   return q}
 function load(d){if(!d||typeof d!=='object')return;
   if(['explore','journey','learn'].includes(d.mode))DB.mode=d.mode;
@@ -872,10 +893,11 @@ function render(){
   svg.classList.toggle('live',!!live());svg.classList.toggle('conv',cvNow());svg.setAttribute('aria-disabled',String(!live()));
   const st=view==='set'&&Q?stepOf(Q.lvl):5;
   $$('.step').forEach(b=>{const d=+b.dataset.d;b.textContent=(d<0?'−':'+')+st+' min';b.setAttribute('aria-label',(d<0?'Back ':'Forward ')+st+(st>1?' minutes':' minute'))});
-  header();readout();save()}
+  renderLessons();header();readout();save()}
 
 /* journey questions */
 const hist=()=>P.hist[P.level]||(P.hist[P.level]=[]);
+const LKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
 const prog=()=>P.done?8:Math.min(8,hist().filter(x=>x.c).length);
 const pre=()=>Q.kind==='place'?`Step ${P.climb.ci+1} of ${CPS.length}: `:Q.kind==='review'?'Bonus: ':'';
 const tText=t=>Q.fmt==='h24'?dig24(t):Q.fmt==='ap'?dap(t):Q.fmt==='d'?dig(t):cap(words(t));
@@ -945,7 +967,7 @@ function record(c){if(!Q.first)return;Q.first=false;
   if(c){P.times.push(Math.round(ms));if(P.times.length>20)P.times.shift()}
   P.fastRun=f?P.fastRun+1:0;P.bestFast=Math.max(P.bestFast,P.fastRun);
   if(Q.kind==='place'){P.placeN++;const cl=P.climb;if(c)cl.r++;else cl.w++;
-    if(c){cl.ci++;cl.r=cl.w=0;if(cl.ci>=CPS.length){cl.ci=CPS.length-1;placeAt(TOP);return 'end'}P.level=CPS[cl.ci];return 'up'}
+    if(c){cl.ci++;cl.r=cl.w=0;if(cl.ci>=CPS.length){cl.ci=CPS.length-1;placeAt(topL(P));return 'end'}P.level=CPS[cl.ci];return 'up'}
     if(cl.w>=2){placeAt(cl.ci===0?1:CPS[cl.ci-1]+1);return 'end'}
     return 'stay'}
   if(Q.kind!=='main'||Q.lvl!==P.level)return;
@@ -955,8 +977,8 @@ function record(c){if(!Q.first)return;Q.first=false;
     if(P.calib.n>=6)P.calib=null}
   const fast=h.length===4&&h.every(x=>x.c&&x.f);
   if(h.filter(x=>x.c).length>=8||fast){P.calib=null;
-    if(P.level<TOP)enterLevel(P.level+1,'up');
-    else if(!P.done){P.done=true;P.pending={type:'master',level:TOP,aw:['it:crown']}}}}
+    if(P.level<topL(P))enterLevel(P.level+1,'up');
+    else if(!P.done){P.done=true;P.master=true;P.pending={type:'master',level:P.level,aw:['it:crown']}}}}
 function placeAt(l){P.placed=true;enterLevel(l,'placed');P.calib={n:0,w:0}}
 const climbMsg=(st,d)=>st==='up'?'Yes! Up to the next step.':st==='stay'?'Yes! One more at this step.':st==='end'?'Yes! You climbed all the way!':d;
 function awards(){const nb=BD.filter(b=>b.r(P)&&!P.got.includes(b.id)).map(b=>b.id),na=AV.filter(a=>avOpen(a,P)&&!P.gotAv.includes(a.id)).map(a=>'av:'+a.id);
@@ -1034,7 +1056,7 @@ function awardHTML(aw){const items=aw.slice(0,6).map(x=>{
   return items+(aw.length>6?`<p class="more">and ${aw.length-6} more in your progress</p>`:'')}
 function showLevel(fromNext){const p=P.pending;if(!p)return;P.pending=null;save();const aw=p.aw||[];
   $('#medal').style.display=p.type==='award'?'none':'';
-  if(p.type==='master'){$('#lu-k').textContent='Every level done';$('#lu-t').textContent='Clock master!';$('#lu-n').textContent='You can read any clock.';$('#lu-tip').textContent='Keep playing to keep every part of the hour green.'}
+  if(p.type==='master'){$('#lu-k').textContent='Every level done';$('#lu-t').textContent='Clock master!';$('#lu-n').textContent='You can read any clock.';$('#lu-tip').textContent=P.myDay?'Keep playing to keep every part of the hour green.':'One more level, My day, opens when a grown-up sets it up.'}
   else if(p.type==='award'){const nb=aw.filter(x=>!x.startsWith('av:')&&!x.startsWith('it:')&&BD.some(b=>b.id===x)),na=aw.filter(x=>x.startsWith('av:')).length,ni=aw.filter(x=>x.startsWith('it:')).length;
     $('#lu-k').textContent='Well done!';$('#lu-t').textContent=nb.length&&na?'New rewards!':nb.length>1?'New badges!':nb.length?'New badge!':na?'New avatar!':'Stars to spend!';
     $('#lu-n').textContent=nb.length===1&&!na&&!ni?BD.find(b=>b.id===nb[0]).n:'';
@@ -1181,21 +1203,36 @@ function oRender(){const e=E();
   sel.innerHTML=`<option value="">${TTS?'Claude voice (your usual)':'Best on this device'+(dv[0]?' ('+esc(dv[0].name)+')':'')}</option>`+h;
   sel.value=[...sel.options].some(o=>o.value===DB.voice)?DB.voice:'';sel.disabled=ttsDenied;
   $('#o-vhelp').textContent=ttsDenied?'Reading aloud is turned off for this page in its Permissions menu.':TTS?'Claude voices sound the most natural. Device voices are a backup.':(inClaude()?"This screen can't use Claude voices, so it uses this device's built-in voices.":"Uses this device's built-in voices.")+" On iPhone and iPad, web pages can only use the voices that come with the device, so downloaded voices such as Serena (Premium) don't appear here."}
-$('#lessons').innerHTML=Object.keys(LS).filter(k=>!LS[k].hide).map(k=>`<button data-l="${k}">${LS[k].n}</button>`).join('');
+const renderLessons=()=>{const ks=Object.keys(LS).filter(k=>!LS[k].hide&&(k!=='day'||(P&&P.myDay))),sig=ks.join();if($('#lessons').dataset.sig===sig)return;$('#lessons').dataset.sig=sig;$('#lessons').innerHTML=ks.map(k=>`<button data-l="${k}">${LS[k].n}</button>`).join('')};
+renderLessons();
 $('#optsBtn').addEventListener('click',()=>{oRender();openD($('#osheet'))});
 $('#o-done').addEventListener('click',()=>closeD($('#osheet')));
 $('#g-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gtab=b.dataset.t;oRender();dRender()});
 const openSettings=()=>{oRender();dRender();openD($('#gsheet'))};
 $('#p-set').addEventListener('click',()=>{closeD($('#psheet'));openSettings()});
 $('#g-done').addEventListener('click',()=>closeD($('#gsheet')));
-function dRender(){const pl=me();
-  $('#d-info').textContent=pl?`For a grown-up: put in ${pl.name}'s school-day times. They come up in the last level of the journey. Tap a name to leave it out.`:'Choose a player first.';
+let gateOK=false,gq=0;
+const newGate=()=>{const a=12+rnd(17),b=12+rnd(8);gq=a*b;$('#d-q').textContent=`What is ${a} × ${b}?`;$('#d-ans').value=''};
+$('#d-gf').addEventListener('submit',e=>{e.preventDefault();const v=+$('#d-ans').value.trim();
+  if(v&&v===gq){gateOK=true;$('#d-gerr').hidden=true;dRender();return}
+  $('#d-gerr').textContent='Not quite. Try this one.';$('#d-gerr').hidden=false;newGate()});
+$('#gsheet').addEventListener('close',()=>{gateOK=false;gq=0;$('#d-gerr').hidden=true});
+function setMyDay(on){if(!P||!!P.myDay===on)return;
+  if(on&&dayOn(P).length<2){$('#d-state').textContent='Choose at least 2 times first.';return}
+  P.myDay=on;
+  if(on&&P.level===TOP-1&&P.done){P.done=false;P.master=true;enterLevel(TOP,'up')}
+  if(!on&&P.level===TOP){P.level=TOP-1;P.done=true;P.master=true;P.pending=null;if(P.lsDue==='day')P.lsDue=null}
+  save();dRender();header();renderLessons()}
+$('#d-on').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!gateOK)return;setMyDay(b.dataset.v==='1')});
+function dRender(){const pl=me();if(!gateOK&&!gq)newGate();$('#d-gate').hidden=gateOK;$('#d-body').hidden=!gateOK;if(!gateOK)return;
+  $('#d-info').textContent=pl?`${pl.name}'s school days. Tap a name to leave it out.`:'Choose a player first.';
+  const on=!!(P&&P.myDay);$$('#d-on button').forEach(b=>{b.setAttribute('aria-pressed',String((b.dataset.v==='1')===on));b.disabled=!P});
+  $('#d-state').textContent=!pl?'':on?`On: after level 23, ${pl.name} moves on to My day.`:'Off: the journey ends at level 23. Check the times, then turn it on.';
   $('#d-list').innerHTML=dayList(P).map(e=>`<div class="drow"><button class="dchip" data-k="${e.k}" aria-pressed="${e.on}">${e.n}</button><input type="time" data-k="${e.k}" value="${dig24(e.t)}" aria-label="${e.n} time"${e.on?'':' disabled'}></div>`).join('');
-  $$('#d-list button,#d-list input').forEach(x=>x.disabled=x.disabled||!P);$('#d-reset').hidden=!P||!Object.keys(P.day).length}
+  $$('#d-list button,#d-list input').forEach(x=>x.disabled=x.disabled||!P)}
 const dSet=(k,o)=>{if(!P)return;const cur=dayList(P).find(e=>e.k===k);if(o.t!==undefined&&o.t!==cur.t)delete P.dk[k];P.day[k]={t:cur.t,on:cur.on,...o};const d=DAY.find(e=>e.k===k);if(P.day[k].t===d.t&&P.day[k].on)delete P.day[k];save();dRender()};
 $('#d-list').addEventListener('click',e=>{const b=e.target.closest('.dchip');if(!b)return;dSet(b.dataset.k,{on:b.getAttribute('aria-pressed')!=='true'})});
 $('#d-list').addEventListener('change',e=>{const i=e.target.closest('input');if(!i)return;const m=/^(\d\d):(\d\d)/.exec(i.value);if(!m){dRender();return}dSet(i.dataset.k,{t:(+m[1])*60+(+m[2])})});
-$('#d-reset').addEventListener('click',()=>{if(!P)return;P.day={};P.dk={};save();dRender()});
 $('#o-nums').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E().nums=b.dataset.v;oRender();render()});
 $('#o-dfmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E().dfmt=b.dataset.v;oRender();render()});
 $('#o-tog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;E()[k]=!E()[k];oRender();render()});
@@ -1245,9 +1282,10 @@ function pRender(){const pl=me();if(!pl)return;
   ['j','b','m','t'].forEach(t=>{const el=$('#pt-'+t);el.classList.toggle('off',t!==ptab);el.inert=t!==ptab});
   $('#pl-num').textContent=P.placed?P.level:'?';
   $('#pl-name').textContent=P.placed?LV[P.level].n:'Challenge Climb next';
-  $('#pl-rule').textContent=!P.placed?'Play Journey. The Challenge Climb finds the right level.':P.done?'Every level done. Brilliant!':P.level===TOP?`${prog()} of 8. Get 8 of the last 10 right to finish the last level.`:`${prog()} of 8. Get 8 of the last 10 right to unlock level ${P.level+1}: ${LV[P.level+1].n}.`;
+  $('#pl-rule').textContent=!P.placed?'Play Journey. The Challenge Climb finds the right level.':P.done?'Every level done. Brilliant!':P.level===topL(P)?`${prog()} of 8. Get 8 of the last 10 right to finish the last level.`:`${prog()} of 8. Get 8 of the last 10 right to unlock level ${P.level+1}: ${LV[P.level+1].n}.`;
   $('#pl-bar').style.width=(P.placed?prog()/8*100:0)+'%';
-  $('#ladder').innerHTML=LV.slice(1).map((l,i)=>{const n=i+1,st=!P.placed?'lock':n<P.level||(n===P.level&&P.done)?'done':n===P.level?'cur':'lock';return `<span class="lb ${st}" title="${l.n}" aria-label="Level ${n}, ${l.n}${st==='lock'?', locked':st==='done'?', done':', now'}">${n}</span>`}).join('');
+  $('#ladder').innerHTML=LV.slice(1).map((l,i)=>{const n=i+1,gate=n===TOP&&!P.myDay,st=gate?'gate':!P.placed?'lock':n<P.level||(n===P.level&&P.done)?'done':n===P.level?'cur':'lock';return `<span class="lb ${st}" title="${l.n}${gate?': a grown-up sets this up':''}" aria-label="Level ${n}, ${l.n}${gate?', waiting for a grown-up':st==='lock'?', locked':st==='done'?', done':', now'}">${gate?LKI:n}</span>`}).join('');
+  $('#pl-day').hidden=!P.placed||!!P.myDay;
   $('#st-stars').textContent=P.stars;$('#st-best').textContent=P.best;
   const ts=[...P.times].sort((a,b)=>a-b);$('#st-time').textContent=ts.length?Math.max(1,Math.round(ts[Math.floor(ts.length/2)]/1000))+' s':'none yet';
   const got=BD.filter(b=>P.got.includes(b.id)).length;

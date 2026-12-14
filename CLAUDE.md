@@ -25,8 +25,13 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
 - Words and time: `words()` (British phrasing: "quarter to four", "nine minutes to four"), `dig`, `dig24`, `dap`.
 - `LV`: the 24 journey levels (minute set `ms`, face options `ring`, `half`, `nums`, format `fmt`, lesson `ls`, `tip`).
   Level 24 "My day" (`day:1`) asks about the player's own routine (`DAY` defaults, overridden per player) for 3 in 4
-  of its questions: "Show when you go to bed", "Bedtime! What time is it?". Players who had finished the old top level
-  are moved on to it once, in `cleanP`.
+  of its questions: "Show when you go to bed", "Bedtime! What time is it?".
+  My day is off per player until a grown-up turns it on (`p.myDay`) in Settings, My day, behind a grown-up check
+  (a two-digit multiplication, asked again each time Settings opens). While off, the journey's top is level 23
+  (`topL(p)`): finishing it gives "Clock master!" and the crown (`p.master` keeps the crown if the top changes), level
+  24 shows a padlock in the ladder with "opens when a grown-up sets it up", and the My day lesson is hidden in Learn.
+  Turning it on moves a finished player to level 24; turning it off moves a level 24 player back to 23, finished.
+  `cleanP` keeps players already on 24 there only if a grown-up had changed times or they had finished it.
   Remembering: `p.dk` counts how well each routine time is known (+1 first-try right without a hint, -1 otherwise,
   0 to 5). From 2, questions are often asked from memory (`Q.mem`): set "When do you go to bed?" with a Hint pill
   that shows the time, or read "What happens at this time?" with event names as the options. Changing a time in
@@ -48,11 +53,12 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   tile opens My look with it tried on. The finish pop-up includes the crown with "Wear it".
 - Modes are tabs: Journey (default), Explore, Learn (lesson list; lessons play on the big clock).
 - Clock options (the sliders button in Explore) holds only the Explore clock face. Settings (Progress, then Settings)
-  holds voice, speed, sound effects, colours and the "My day" times for the current player.
+  holds voice, speed, sound effects, colours and, behind the grown-up check, the "My day" times and on/off switch.
 - Data: `DB` = {ver, mode, cur, players[], snd, voice, slow, cs, bkAt, E (explore settings)} in localStorage key
   `clock-school-v3`. Each player: {id, name (unique, case-insensitive), av, upd, p (progress)}. `p.day` holds only the
   routine times a grown-up changed: {key: {t (minutes), on}}; `p.dk` = {key: 0 to 5};
-  `p.own` (bought item ids), `p.wear` {slot: id}, `p.spent`, `p.shopAt` (stars at last nudge or visit).
+  `p.own` (bought item ids), `p.wear` {slot: id}, `p.spent`, `p.shopAt` (stars at last nudge or visit),
+  `p.myDay` (My day switched on), `p.master` (has finished the journey at some point).
 - Account sync (Claude artifact only, when signed in): one private doc per player in `data/users/<id>`; newer `upd` wins,
   practice days merge by max, same-name players merge keeping more stars. Standalone uses device storage only.
 - Journey: questions alternate read ("What time?") and set ("Set the clock"); 25% bonus review questions weighted

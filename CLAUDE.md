@@ -63,6 +63,8 @@ A children's app for learning to read an analogue clock. Live at https://kaminzo
   `p.myDay` (My day switched on), `p.master` (has finished the journey at some point).
 - Account sync (Claude artifact only, when signed in): one private doc per player in `data/users/<id>`; newer `upd` wins,
   practice days merge by max, same-name players merge keeping more stars. Standalone uses device storage only.
+- Clock face per question: `nextQ` stores the level's face in `Q.face`, and `faceNow()` uses it, so unlocking a
+  level, a climb step or calibration never changes the face before the child moves on.
 - Journey: questions alternate read ("What time?") and set ("Set the clock"); 25% bonus review questions weighted
   to weak five-minute sectors (`P.sect`, the heatmap).
 - Challenge Climb (placement): 6 steps, `CPS` = [3,7,11,15,19,23]. One right answer passes a step; two misses on a step end

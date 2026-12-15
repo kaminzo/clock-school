@@ -847,7 +847,7 @@ function applyFace(f){const n=f.nums||'full';
   $('#halves').style.display=f.half?'':'none';$('#h24n').style.display=f.r24?'':'none'}
 function faceNow(){if(view==='lesson'&&L)return Object.assign({nums:'full',r24:L.id==='h24'},LS[L.id].steps[L.i].f||{});
   if(view==='explore'||view==='learn'){const e=E();return{nums:e.nums,ring:e.ring,half:e.half,r24:e.r24}}
-  const lv=LV[P?P.level:1];return{nums:lv.nums||'full',ring:!!lv.ring,half:!!lv.half,r24:!!(Q&&!Q.conv&&Q.fmt==='h24'&&(Q.r24||Q.hint24))}}
+  const lv=Q&&Q.face?Q.face:LV[P?P.level:1];return{nums:lv.nums||'full',ring:!!lv.ring,half:!!lv.half,r24:!!(Q&&!Q.conv&&Q.fmt==='h24'&&(Q.r24||Q.hint24))}}
 const rotM=$$('[data-rot="m"]'),rotH=$$('[data-rot="h"]');
 let shown={m:0,h:0},anim=0;
 const setHands=(ma,ha)=>{shown={m:ma,h:ha};rotM.forEach(el=>el.setAttribute('transform',`rotate(${ma.toFixed(2)} 200 200)`));rotH.forEach(el=>el.setAttribute('transform',`rotate(${ha.toFixed(2)} 200 200)`))};
@@ -1017,7 +1017,7 @@ function nextQ(){if(!P)return openWho();
   if(P.pending)return showLevel(true);
   if(P.lsDue)return startLesson(P.lsDue,'journey');
   let type=types.length>=2&&types[0]===types[1]?(types[0]==='read'?'set':'read'):Math.random()<.5?'read':'set';types=[type,...types].slice(0,2);
-  view=type;newQ();
+  view=type;newQ();{const l=LV[P.level];Q.face={nums:l.nums||'full',ring:!!l.ring,half:!!l.half}}
   if(P.placed&&Q.kind!=='place'&&!Q.ev&&CVLV.has(Q.lvl)&&Math.random()<(Q.lvl===20?.4:.3)){view=type='read';types[0]='read';Q.conv=Math.random()<.5?'d2w':'w2d'}
   Q.r24=!Q.conv&&Q.fmt==='h24'&&Q.lvl===22&&Q.kind==='main'&&P.level===22&&hist().filter(x=>x.c).length<5;
   if(Q.conv){Q.opts=cvOptions();Q.start=performance.now();
